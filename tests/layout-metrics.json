@@ -1,0 +1,590 @@
+[
+  {
+    "ratio": "1:1",
+    "count": 5,
+    "v1": 76.8,
+    "v2": 93.23,
+    "minCanvasWidth": 158
+  },
+  {
+    "ratio": "1:1",
+    "count": 6,
+    "v1": 76.8,
+    "v2": 93.67,
+    "minCanvasWidth": 158
+  },
+  {
+    "ratio": "1:1",
+    "count": 7,
+    "v1": 76.8,
+    "v2": 73.75,
+    "minCanvasWidth": 200
+  },
+  {
+    "ratio": "1:1",
+    "count": 8,
+    "v1": 64.0,
+    "v2": 82.64,
+    "minCanvasWidth": 179
+  },
+  {
+    "ratio": "1:1",
+    "count": 9,
+    "v1": 64.0,
+    "v2": 70.63,
+    "minCanvasWidth": 209
+  },
+  {
+    "ratio": "1:1",
+    "count": 10,
+    "v1": 64.0,
+    "v2": 65.55,
+    "minCanvasWidth": 225
+  },
+  {
+    "ratio": "1:1",
+    "count": 11,
+    "v1": 64.0,
+    "v2": 56.16,
+    "minCanvasWidth": 263
+  },
+  {
+    "ratio": "1:1",
+    "count": 12,
+    "v1": 64.0,
+    "v2": 70.55,
+    "minCanvasWidth": 209
+  },
+  {
+    "ratio": "1:1",
+    "count": 13,
+    "v1": 51.2,
+    "v2": 56.81,
+    "minCanvasWidth": 260
+  },
+  {
+    "ratio": "1:1",
+    "count": 14,
+    "v1": 46.08,
+    "v2": 64.05,
+    "minCanvasWidth": 230
+  },
+  {
+    "ratio": "1:1",
+    "count": 15,
+    "v1": 51.2,
+    "v2": 60.48,
+    "minCanvasWidth": 244
+  },
+  {
+    "ratio": "1:1",
+    "count": 16,
+    "v1": 46.08,
+    "v2": 58.21,
+    "minCanvasWidth": 253
+  },
+  {
+    "ratio": "1:1",
+    "count": 17,
+    "v1": 38.4,
+    "v2": 52.24,
+    "minCanvasWidth": 282
+  },
+  {
+    "ratio": "1:1",
+    "count": 18,
+    "v1": 48.0,
+    "v2": 48.77,
+    "minCanvasWidth": 302
+  },
+  {
+    "ratio": "1:1",
+    "count": 19,
+    "v1": 46.08,
+    "v2": 49.36,
+    "minCanvasWidth": 299
+  },
+  {
+    "ratio": "1:1",
+    "count": 20,
+    "v1": 38.4,
+    "v2": 56.87,
+    "minCanvasWidth": 259
+  },
+  {
+    "ratio": "1:1",
+    "count": 21,
+    "v1": 38.4,
+    "v2": 46.04,
+    "minCanvasWidth": 320
+  },
+  {
+    "ratio": "1:1",
+    "count": 22,
+    "v1": 38.4,
+    "v2": 53.31,
+    "minCanvasWidth": 277
+  },
+  {
+    "ratio": "1:1",
+    "count": 23,
+    "v1": 38.4,
+    "v2": 50.31,
+    "minCanvasWidth": 293
+  },
+  {
+    "ratio": "1:1",
+    "count": 24,
+    "v1": 38.4,
+    "v2": 48.77,
+    "minCanvasWidth": 302
+  },
+  {
+    "ratio": "1:1",
+    "count": 25,
+    "v1": 38.4,
+    "v2": 47.11,
+    "minCanvasWidth": 313
+  },
+  {
+    "ratio": "4:3",
+    "count": 5,
+    "v1": 76.8,
+    "v2": 84.32,
+    "minCanvasWidth": 175
+  },
+  {
+    "ratio": "4:3",
+    "count": 6,
+    "v1": 64.0,
+    "v2": 72.85,
+    "minCanvasWidth": 203
+  },
+  {
+    "ratio": "4:3",
+    "count": 7,
+    "v1": 72.0,
+    "v2": 62.43,
+    "minCanvasWidth": 236
+  },
+  {
+    "ratio": "4:3",
+    "count": 8,
+    "v1": 48.0,
+    "v2": 76.5,
+    "minCanvasWidth": 193
+  },
+  {
+    "ratio": "4:3",
+    "count": 9,
+    "v1": 57.6,
+    "v2": 74.36,
+    "minCanvasWidth": 198
+  },
+  {
+    "ratio": "4:3",
+    "count": 10,
+    "v1": 51.2,
+    "v2": 58.93,
+    "minCanvasWidth": 250
+  },
+  {
+    "ratio": "4:3",
+    "count": 11,
+    "v1": 48.0,
+    "v2": 67.73,
+    "minCanvasWidth": 218
+  },
+  {
+    "ratio": "4:3",
+    "count": 12,
+    "v1": 57.6,
+    "v2": 55.75,
+    "minCanvasWidth": 265
+  },
+  {
+    "ratio": "4:3",
+    "count": 13,
+    "v1": 46.08,
+    "v2": 49.27,
+    "minCanvasWidth": 299
+  },
+  {
+    "ratio": "4:3",
+    "count": 14,
+    "v1": 46.08,
+    "v2": 50.04,
+    "minCanvasWidth": 295
+  },
+  {
+    "ratio": "4:3",
+    "count": 15,
+    "v1": 38.4,
+    "v2": 48.5,
+    "minCanvasWidth": 304
+  },
+  {
+    "ratio": "4:3",
+    "count": 16,
+    "v1": 46.08,
+    "v2": 55.89,
+    "minCanvasWidth": 264
+  },
+  {
+    "ratio": "4:3",
+    "count": 17,
+    "v1": 38.4,
+    "v2": 46.25,
+    "minCanvasWidth": 319
+  },
+  {
+    "ratio": "4:3",
+    "count": 18,
+    "v1": 38.4,
+    "v2": 48.87,
+    "minCanvasWidth": 302
+  },
+  {
+    "ratio": "4:3",
+    "count": 19,
+    "v1": 38.4,
+    "v2": 47.65,
+    "minCanvasWidth": 309
+  },
+  {
+    "ratio": "4:3",
+    "count": 20,
+    "v1": 38.4,
+    "v2": 46.54,
+    "minCanvasWidth": 317
+  },
+  {
+    "ratio": "4:3",
+    "count": 21,
+    "v1": 32.0,
+    "v2": 48.49,
+    "minCanvasWidth": 304
+  },
+  {
+    "ratio": "4:3",
+    "count": 22,
+    "v1": 30.72,
+    "v2": 47.26,
+    "minCanvasWidth": 312
+  },
+  {
+    "ratio": "4:3",
+    "count": 23,
+    "v1": 30.72,
+    "v2": 46.71,
+    "minCanvasWidth": 316
+  },
+  {
+    "ratio": "4:3",
+    "count": 24,
+    "v1": 32.0,
+    "v2": 44.99,
+    "minCanvasWidth": 328
+  },
+  {
+    "ratio": "4:3",
+    "count": 25,
+    "v1": 28.8,
+    "v2": 44.6,
+    "minCanvasWidth": 331
+  },
+  {
+    "ratio": "3:4",
+    "count": 5,
+    "v1": 102.4,
+    "v2": 119.24,
+    "minCanvasWidth": 124
+  },
+  {
+    "ratio": "3:4",
+    "count": 6,
+    "v1": 85.33,
+    "v2": 115.01,
+    "minCanvasWidth": 128
+  },
+  {
+    "ratio": "3:4",
+    "count": 7,
+    "v1": 96.0,
+    "v2": 81.02,
+    "minCanvasWidth": 182
+  },
+  {
+    "ratio": "3:4",
+    "count": 8,
+    "v1": 64.0,
+    "v2": 72.52,
+    "minCanvasWidth": 203
+  },
+  {
+    "ratio": "3:4",
+    "count": 9,
+    "v1": 76.8,
+    "v2": 79.38,
+    "minCanvasWidth": 186
+  },
+  {
+    "ratio": "3:4",
+    "count": 10,
+    "v1": 68.27,
+    "v2": 77.36,
+    "minCanvasWidth": 191
+  },
+  {
+    "ratio": "3:4",
+    "count": 11,
+    "v1": 64.0,
+    "v2": 76.84,
+    "minCanvasWidth": 192
+  },
+  {
+    "ratio": "3:4",
+    "count": 12,
+    "v1": 76.8,
+    "v2": 73.2,
+    "minCanvasWidth": 202
+  },
+  {
+    "ratio": "3:4",
+    "count": 13,
+    "v1": 61.44,
+    "v2": 64.92,
+    "minCanvasWidth": 227
+  },
+  {
+    "ratio": "3:4",
+    "count": 14,
+    "v1": 61.44,
+    "v2": 55.63,
+    "minCanvasWidth": 265
+  },
+  {
+    "ratio": "3:4",
+    "count": 15,
+    "v1": 51.2,
+    "v2": 71.3,
+    "minCanvasWidth": 207
+  },
+  {
+    "ratio": "3:4",
+    "count": 16,
+    "v1": 61.44,
+    "v2": 56.97,
+    "minCanvasWidth": 259
+  },
+  {
+    "ratio": "3:4",
+    "count": 17,
+    "v1": 51.2,
+    "v2": 63.3,
+    "minCanvasWidth": 233
+  },
+  {
+    "ratio": "3:4",
+    "count": 18,
+    "v1": 51.2,
+    "v2": 61.71,
+    "minCanvasWidth": 239
+  },
+  {
+    "ratio": "3:4",
+    "count": 19,
+    "v1": 51.2,
+    "v2": 62.8,
+    "minCanvasWidth": 235
+  },
+  {
+    "ratio": "3:4",
+    "count": 20,
+    "v1": 51.2,
+    "v2": 58.85,
+    "minCanvasWidth": 251
+  },
+  {
+    "ratio": "3:4",
+    "count": 21,
+    "v1": 42.67,
+    "v2": 54.89,
+    "minCanvasWidth": 269
+  },
+  {
+    "ratio": "3:4",
+    "count": 22,
+    "v1": 40.96,
+    "v2": 49.16,
+    "minCanvasWidth": 300
+  },
+  {
+    "ratio": "3:4",
+    "count": 23,
+    "v1": 40.96,
+    "v2": 58.35,
+    "minCanvasWidth": 253
+  },
+  {
+    "ratio": "3:4",
+    "count": 24,
+    "v1": 42.67,
+    "v2": 55.28,
+    "minCanvasWidth": 267
+  },
+  {
+    "ratio": "3:4",
+    "count": 25,
+    "v1": 38.4,
+    "v2": 48.24,
+    "minCanvasWidth": 306
+  },
+  {
+    "ratio": "16:9",
+    "count": 5,
+    "v1": 72.0,
+    "v2": 87.66,
+    "minCanvasWidth": 168
+  },
+  {
+    "ratio": "16:9",
+    "count": 6,
+    "v1": 64.0,
+    "v2": 75.18,
+    "minCanvasWidth": 196
+  },
+  {
+    "ratio": "16:9",
+    "count": 7,
+    "v1": 57.6,
+    "v2": 58.02,
+    "minCanvasWidth": 254
+  },
+  {
+    "ratio": "16:9",
+    "count": 8,
+    "v1": 43.2,
+    "v2": 56.81,
+    "minCanvasWidth": 260
+  },
+  {
+    "ratio": "16:9",
+    "count": 9,
+    "v1": 43.2,
+    "v2": 47.89,
+    "minCanvasWidth": 308
+  },
+  {
+    "ratio": "16:9",
+    "count": 10,
+    "v1": 51.2,
+    "v2": 47.18,
+    "minCanvasWidth": 312
+  },
+  {
+    "ratio": "16:9",
+    "count": 11,
+    "v1": 38.4,
+    "v2": 55.46,
+    "minCanvasWidth": 266
+  },
+  {
+    "ratio": "16:9",
+    "count": 12,
+    "v1": 43.2,
+    "v2": 56.81,
+    "minCanvasWidth": 260
+  },
+  {
+    "ratio": "16:9",
+    "count": 13,
+    "v1": 36.0,
+    "v2": 47.78,
+    "minCanvasWidth": 309
+  },
+  {
+    "ratio": "16:9",
+    "count": 14,
+    "v1": 38.4,
+    "v2": 48.62,
+    "minCanvasWidth": 303
+  },
+  {
+    "ratio": "16:9",
+    "count": 15,
+    "v1": 32.0,
+    "v2": 47.1,
+    "minCanvasWidth": 313
+  },
+  {
+    "ratio": "16:9",
+    "count": 16,
+    "v1": 36.0,
+    "v2": 46.39,
+    "minCanvasWidth": 318
+  },
+  {
+    "ratio": "16:9",
+    "count": 17,
+    "v1": 36.0,
+    "v2": 46.33,
+    "minCanvasWidth": 318
+  },
+  {
+    "ratio": "16:9",
+    "count": 18,
+    "v1": 28.8,
+    "v2": 45.0,
+    "minCanvasWidth": 328
+  },
+  {
+    "ratio": "16:9",
+    "count": 19,
+    "v1": 30.72,
+    "v2": 44.0,
+    "minCanvasWidth": 335
+  },
+  {
+    "ratio": "16:9",
+    "count": 20,
+    "v1": 28.8,
+    "v2": 43.36,
+    "minCanvasWidth": 340
+  },
+  {
+    "ratio": "16:9",
+    "count": 21,
+    "v1": 28.8,
+    "v2": 43.71,
+    "minCanvasWidth": 337
+  },
+  {
+    "ratio": "16:9",
+    "count": 22,
+    "v1": 28.8,
+    "v2": 43.56,
+    "minCanvasWidth": 338
+  },
+  {
+    "ratio": "16:9",
+    "count": 23,
+    "v1": 28.8,
+    "v2": 43.75,
+    "minCanvasWidth": 337
+  },
+  {
+    "ratio": "16:9",
+    "count": 24,
+    "v1": 25.92,
+    "v2": 43.04,
+    "minCanvasWidth": 343
+  },
+  {
+    "ratio": "16:9",
+    "count": 25,
+    "v1": 25.92,
+    "v2": 34.45,
+    "minCanvasWidth": 428
+  }
+]

@@ -1,0 +1,5 @@
+PASS: 84 layouts, counts, bounds, area, IDs, no overlap
+PASS: 84 minimum canvas widths, row order, SVG XML parsing
+320px canvas: V1 39/84 below 44px, V2 6/84 below 44px; V2 smallest side 34.45px. Required canvas width at most 428px. Browser/device testing not performed. Wordmark outline blocked.
+
+V2.1: both wordmarks converted to nine glyph paths from supplied La Belle Aurore; SVG rendered to PNG; both layout validators passed again. Tagline remains live text.
