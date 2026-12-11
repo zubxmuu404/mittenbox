@@ -1,0 +1,46 @@
+name: Import MittenBox foundation
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and validate archive
+        run: |
+          python - <<'PY'
+          import zipfile, pathlib, stat
+          root=pathlib.Path.cwd()
+          with zipfile.ZipFile('MittenBox_Foundation_GitHub.zip') as z:
+              assert z.testzip() is None
+              entries=[i for i in z.infolist() if not i.is_dir()]
+              paths=[pathlib.PurePosixPath(i.filename) for i in entries]
+              assert all(not p.is_absolute() and '..' not in p.parts and '.git' not in p.parts for p in paths)
+              assert all(not stat.S_ISLNK(i.external_attr >> 16) for i in entries)
+              candidates=[p.parent for p in paths if p.name=='package.json']
+              assert len(candidates)==1
+              prefix=candidates[0]
+              for i,p in zip(entries,paths):
+                  rel=p.relative_to(prefix)
+                  assert rel.parts and rel.as_posix()!='.github/workflows/import-foundation.yml'
+                  dest=root.joinpath(*rel.parts)
+                  dest.parent.mkdir(parents=True,exist_ok=True)
+                  dest.write_bytes(z.read(i))
+              print('Imported',len(entries),'files')
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm test
+      - run: npm run build
+      - name: Commit imported foundation
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git reset --quiet -- MittenBox_Foundation_GitHub.zip
+          git diff --cached --quiet || git commit -m "Import and verify MittenBox foundation"
+          git push origin HEAD:main
