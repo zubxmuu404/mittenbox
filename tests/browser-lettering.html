@@ -1,7 +1,17 @@
-<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../public/styles/tokens.css"><body><pre id="result">pending</pre><script type="module">
+<!doctype html><meta charset="utf-8"><body><pre id="result">pending</pre><script type="module">
 import {sampleMask} from '../src/lettering-mask.mjs';
 import {createThumbnailCache} from '../src/thumbnail-cache.mjs';
+import {ensureLetteringFont,fonts} from '../src/lettering-fonts.mjs';
+import {letteringLayout} from '../src/lettering-engine.mjs';
 try {
+ for(const style of Object.keys(fonts)){
+  const spec=await ensureLetteringFont(style,'Happy');
+  const c=document.createElement('canvas');const ctx=c.getContext('2d');ctx.font=spec;
+  if(ctx.measureText('Happy').width<=0)throw Error('font metrics '+style);
+  const layout=await letteringLayout({text:'Happy',font:style,diameter:8,gap:2});
+  if(!layout.points.length)throw Error('empty lettering '+style);
+ }
+
  const width=30,height=30,mask=new Uint8Array(width*height);for(let y=5;y<25;y++)for(let x=5;x<25;x++)mask[y*width+x]=1;
  const expected=sampleMask(mask,width,height,4,1);
  const worker=new Worker(new URL('../src/lettering.worker.mjs',import.meta.url),{type:'module'});
