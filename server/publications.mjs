@@ -1,3 +1,4 @@
+import {Buffer} from 'node:buffer';
 import {createHash, randomBytes, randomUUID} from 'node:crypto';
 import {mkdir, readFile, readdir, rename, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';

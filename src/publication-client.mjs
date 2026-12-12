@@ -1,4 +1,5 @@
-const endpoint = new URL(import.meta.env.BASE_URL + 'api/publications',document.baseURI);
+const endpoint = new URL(import.meta.env.VITE_MITTENBOX_PUBLICATIONS_URL ||
+  import.meta.env.BASE_URL + 'api/publications',document.baseURI);
 
 export function publicationLink(role,token) {
   const link = new URL(import.meta.env.BASE_URL,document.baseURI);

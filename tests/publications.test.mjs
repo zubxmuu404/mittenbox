@@ -5,6 +5,7 @@ import {mkdtemp, readdir, readFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {databaseStore,localStore,publications} from '../server/publications.mjs';
+import {edgeHandler} from '../supabase/functions/mittenbox-publishing/handler.mjs';
 
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aChkAAAAASUVORK5CYII=';
 function fixture() {
@@ -79,4 +80,25 @@ test('database adapter includes role, expiration and revision in the same condit
   assert.equal(url.searchParams.get('expires_at'),'gt.'+access.now);
   assert.equal(url.searchParams.get('revision'),'eq.2');
   assert.equal(options.headers.Authorization,'Bearer server-key');
+});
+
+test('edge adapter keeps cross-origin access on staging and checks the publication capability',async t => {
+  const directory = await mkdtemp(join(tmpdir(),'mittenbox-edge-test-'));
+  t.after(() => rm(directory,{recursive:true,force:true}));
+  const handler = edgeHandler(localStore(directory));
+  const origin = 'https://mittenbox-sticker-preview.onrender.com';
+  const base = 'https://db.example/functions/v1/mittenbox-publishing';
+  const request = (path,method,headers,body) => handler(new Request(base+path,{method,headers,body}));
+  const preflight = await request('/view','OPTIONS',{Origin:origin,'Access-Control-Request-Headers':'authorization'});
+  assert.equal(preflight.status,204);
+  assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),origin);
+  assert.equal((await request('/view','OPTIONS',{Origin:'https://outside.example'})).status,403);
+  const created = await request('','POST',{Origin:origin,'Content-Type':'application/json'},JSON.stringify(fixture()));
+  assert.equal(created.status,201);
+  const {view,edit} = await created.json();
+  const published = await request('/view','GET',{Origin:origin,Authorization:'Bearer '+view});
+  assert.equal(published.status,200);
+  assert.equal(published.headers.get('Access-Control-Allow-Origin'),origin);
+  assert.deepEqual((await published.json()).calendar,fixture());
+  assert.equal((await request('/view','GET',{Origin:origin,Authorization:'Bearer '+edit})).status,404);
 });
