@@ -1,0 +1,35 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+import os
+out=Path("responsive-screenshots")
+out.mkdir(exist_ok=True)
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    for w,h in [(390,844),(768,1024),(1024,768),(1440,900)]:
+        page=browser.new_page(viewport={"width":w,"height":h})
+        errors=[]
+        page.on("pageerror",lambda e:errors.append(str(e)))
+        page.goto(os.environ.get("TEST_URL","http://127.0.0.1:4173/"))
+        page.locator(".hero .primary").click()
+        for i in range(3): page.locator("form input").nth(i).fill("Responsive test")
+        page.screenshot(path=str(out/f"{w}-setup.png"),full_page=True)
+        page.locator("form .primary").click()
+        expect(page.locator(".style-grid")).to_be_visible()
+        controls=page.locator(".builder-controls").bounding_box()
+        preview=page.locator(".builder-preview").bounding_box()
+        if w>=900 and w>h: assert preview["x"]>controls["x"]
+        else: assert preview["y"]<controls["y"]
+        page.screenshot(path=str(out/f"{w}-style.png"),full_page=True)
+        page.get_by_role("button",name="Continue to boxes").click()
+        expect(page.locator(".canvas-actions svg").first).to_be_visible()
+        page.get_by_role("button",name="Stickers",exact=True).click()
+        expect(page.get_by_role("button",name="acrylic-01")).to_be_visible()
+        page.get_by_role("button",name="Add sticker").click()
+        page.get_by_role("button",name="Preview box").click()
+        expect(page.locator("dialog")).to_be_visible()
+        page.screenshot(path=str(out/f"{w}-preview.png"))
+        page.get_by_role("button",name="Close preview").click()
+        page.screenshot(path=str(out/f"{w}-editor.png"),full_page=True)
+        assert not errors,errors
+        page.close()
+    browser.close()
