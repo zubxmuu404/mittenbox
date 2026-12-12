@@ -39,7 +39,12 @@ with sync_playwright() as p:
         expect(opacity).to_have_value("100")
         opacity.fill("50")
         expect(opacity).to_have_value("50")
+        expect(page.locator('.builder-preview [data-object-kind="sticker"] [data-object-content]')).to_have_css("opacity","0.5")
+        page.get_by_role("button",name="Preview box").click()
+        expect(page.locator('dialog [data-object-kind="sticker"] [data-object-content]')).to_have_css("opacity","0.5")
+        page.get_by_role("button",name="Close preview").click()
         opacity.fill("100")
+        expect(page.locator('.builder-preview [data-object-kind="sticker"] [data-object-content]')).to_have_css("opacity","1")
         assert page.locator(".canvas-actions button").count()==6
         page.get_by_role("button",name="Preview box").click()
         expect(page.locator("dialog")).to_be_visible()
