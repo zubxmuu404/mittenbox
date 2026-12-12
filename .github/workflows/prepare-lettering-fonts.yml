@@ -1,0 +1,50 @@
+name: Prepare exact lettering fonts
+on:
+  push:
+    branches: [feature/phase-05-content-editor]
+    paths: ['.github/workflows/prepare-lettering-fonts.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/feature/phase-05-content-editor'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acquire upstream reference candidates
+        run: |
+          set -eu
+          mkdir -p /tmp/reference-fonts
+          cd /tmp/reference-fonts
+          curl -fLsS https://raw.githubusercontent.com/google/fonts/main/ofl/labelleaurore/LaBelleAurore-Regular.ttf -o script.ttf
+          curl -fLsS https://raw.githubusercontent.com/google/fonts/main/ofl/labelleaurore/OFL.txt -o script-license.txt
+          curl -fLsS https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2 -o dejavu.tar.bz2
+          tar -xjf dejavu.tar.bz2
+          cp dejavu-fonts-ttf-2.37/ttf/DejaVuSerif-Italic.ttf romantic.ttf
+          cp dejavu-fonts-ttf-2.37/ttf/DejaVuSerif-Bold.ttf classic.ttf
+          cp dejavu-fonts-ttf-2.37/LICENSE dejavu-license.txt
+          curl -fLsS https://raw.githubusercontent.com/google/fonts/main/ofl/lato/Lato-Bold.ttf -o rounded.ttf
+          curl -fLsS https://raw.githubusercontent.com/google/fonts/main/ofl/lato/OFL.txt -o lato-license.txt
+          sha256sum *.ttf
+          sha256sum -c <<'EOF'
+          366ab6209c5f16a503dde1ec7d1cc02a67da2d1a37eafe75f5f7eccfb125ecec  script.ttf
+          d843bf414381dd64b89e6c7c954075657b74168521f02b30e11d308558eda1d2  romantic.ttf
+          aac3f559445d23f0f567a243f91f3f6ad6cb4b5cafa1521a3479fffe0637f0bd  classic.ttf
+          bf1b8130069b44b9148eeece35e5423bedac49777ba746615b826b8276574a7b  rounded.ttf
+          EOF
+      - name: Convert verified fonts and preserve licenses
+        run: |
+          python -m pip install 'fonttools[woff]==4.59.2'
+          mkdir -p public/assets/fonts/licenses
+          for name in script romantic classic rounded; do
+            fonttools ttLib.woff2 compress "/tmp/reference-fonts/$name.ttf" -o "public/assets/fonts/$name.woff2"
+          done
+          cp /tmp/reference-fonts/*-license.txt public/assets/fonts/licenses/
+          git add public/assets/fonts
+          git config user.name 'mittenbox-font-preparation'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m 'Add checksum-verified lettering fonts and upstream licenses'
+            git push origin HEAD:refs/heads/feature/phase-05-content-editor
+          fi
