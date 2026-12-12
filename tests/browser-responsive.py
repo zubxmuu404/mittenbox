@@ -27,9 +27,15 @@ with sync_playwright() as p:
         overview=page.locator(".calendar-overview").bounding_box()
         if w>=900 and w>h: assert canvas["x"]>tools["x"]
         else: assert canvas["y"]<tools["y"]<overview["y"]
+        expect(page.locator(".box-navigation")).to_be_visible()
+        assert page.locator(".canvas-actions button").count()==6
+        assert not page.locator(".calendar-overview details").evaluate("(e)=>e.open")
         page.get_by_role("button",name="Stickers",exact=True).click()
         expect(page.get_by_role("button",name="acrylic-01")).to_be_visible()
         page.get_by_role("button",name="Add sticker").click()
+        expect(page.locator(".active-library")).to_have_count(0)
+        expect(page.locator(".object-transform")).to_be_visible()
+        assert page.locator(".canvas-actions button").count()==6
         page.get_by_role("button",name="Preview box").click()
         expect(page.locator("dialog")).to_be_visible()
         page.screenshot(path=str(out/f"{w}-preview.png"))
