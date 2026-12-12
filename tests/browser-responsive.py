@@ -16,12 +16,17 @@ with sync_playwright() as p:
         page.locator("form .primary").click()
         expect(page.locator(".style-grid")).to_be_visible()
         controls=page.locator(".builder-controls").bounding_box()
-        preview=page.locator(".builder-preview").bounding_box()
+        preview=page.locator(".style-overview").bounding_box()
         if w>=900 and w>h: assert preview["x"]>controls["x"]
         else: assert preview["y"]<controls["y"]
         page.screenshot(path=str(out/f"{w}-style.png"),full_page=True)
         page.get_by_role("button",name="Continue to boxes").click()
         expect(page.locator(".canvas-actions svg").first).to_be_visible()
+        canvas=page.locator(".builder-preview").bounding_box()
+        tools=page.locator(".builder-controls").bounding_box()
+        overview=page.locator(".calendar-overview").bounding_box()
+        if w>=900 and w>h: assert canvas["x"]>tools["x"]
+        else: assert canvas["y"]<tools["y"]<overview["y"]
         page.get_by_role("button",name="Stickers",exact=True).click()
         expect(page.get_by_role("button",name="acrylic-01")).to_be_visible()
         page.get_by_role("button",name="Add sticker").click()
