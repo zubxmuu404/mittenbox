@@ -62,7 +62,7 @@ test('motif materials preserve 9 existing pearl frames without generating duplic
 test('motif geometry rejects invalid names and spacing',()=>{for(const args of [['unknown'],['Bow 1',NaN],['Bow 1',.01],['Bow 1',.045,-1]])assert.throws(()=>positions(...args))});
 
 import {presets as letteringPresets,fonts as letteringFonts,validText,sampleMask} from '../src/lettering-engine.mjs';
-test('approved English preset library and four font styles',()=>{assert.deepEqual(Object.values(letteringPresets).map(a=>a.length),[15,10,5,18,14]);assert.equal(Object.keys(letteringFonts).length,4);assert.ok(Object.values(letteringPresets).flat().every(validText));for(const t of ['','ไทย','!!!','a'.repeat(101)])assert.equal(validText(t),false)});
+test('approved English preset library and four font styles',()=>{assert.deepEqual(Object.values(letteringPresets).map(a=>a.length),[15,10,5,18,14]);assert.equal(Object.keys(letteringFonts).length,4);assert.ok(Object.values(letteringPresets).flat().every(validText));for(const t of ['','!!!','a'.repeat(101)])assert.equal(validText(t),false)});
 test('lettering skeleton beads stay collision free on synthetic masks',()=>{const w=100,h=60,mask=new Uint8Array(w*h);for(let y=10;y<50;y++)for(let x=10;x<90;x++)if(x<25||y<20||y>40)mask[y*w+x]=1;for(const d of [4,10,20])for(const g of [0,1,8]){const p=sampleMask(mask,w,h,d,g);assert.ok(p.length);for(const [i,a] of p.entries()){assert.ok(a[0]>=d/2&&a[1]>=d/2&&a[0]<=w-d/2&&a[1]<=h-d/2);for(const b of p.slice(i+1))assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])>=d+g)}}});
 test('motif default coordinates match Python V2 weighted checksums',()=>{const expected=[2252.319023,2875.647938,3313.608134,3373.241095,2580.525797,1917.528346,2960.480199,2810.161016,3559.961593,2708.453416,2679.032347,2714.567026,1631.00301,1155.284075,2209.22963,1413.356564,919.354922,1182.236751,1701.369268,1703.04,1292.239241];motifNames.forEach((n,i)=>{const p=positions(n,.045,.004);assert.ok(Math.abs(p.reduce((s,[x,y],j)=>s+(j+1)*(x+2*y),0)-expected[i])<.00001,n)})});
 
@@ -215,4 +215,20 @@ test('photographic bead materials select the approved round masters and preserve
  assert.deepEqual(beadAppearance(restored),beadAppearance(crystal));
  assert.deepEqual(beadAppearance({...restored,...beadMaterialPatch(restored,'Pearl')}),beadAppearance(pearl));
  assert.equal(beadAppearance({material:'Crystal',color:'#48AAFF'}).strength,1);
+});
+
+test('Thai and mixed lettering supports shaped marks and rejects isolated marks',()=>{
+ for(const text of ['ไทย','กุ้ง','กู้','น้ำใจ','ปี่','เก่ง','สุขสันต์ ๑๒๓','Thank you ค่ะ!','A๙','ก'.repeat(100)]) assert.equal(validText(text),true,text);
+ for(const text of ['้ก','ุ','A่','ไทย 😀','คำ\nไทย','ก'.repeat(101)]) assert.equal(validText(text),false,text);
+});
+test('Thai font is explicitly loaded and mixed lettering uses both shipped faces',async()=>{
+ const added=[];
+ class Face {constructor(...args){this.args=args} async load(){return this}}
+ const doc={baseURI:'https://example.test/',fonts:{add:face=>added.push(face),load:async()=>added,check:()=>true}};
+ assert.equal(await ensureLetteringFont('Elegant Script','กุ้ง',doc,Face),'normal 400 190px "MittenBox Mali"');
+ assert.match(added[0].args[1],/mali-regular\.ttf/);
+ assert.equal(added[0].args[2].unicodeRange,'U+0E00-0E7F');
+ assert.equal(await ensureLetteringFont('Classic Serif','น้ำ A',doc,Face),
+  'normal 700 190px "MittenBox Mali", "MittenBox DejaVu Serif"');
+ assert.equal(added.length,2);
 });

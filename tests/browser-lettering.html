@@ -12,6 +12,44 @@ try {
   if(!layout.points.length)throw Error('empty lettering '+style);
  }
 
+ // Compare every connected ink component with the worker's skeleton on representative Thai clusters.
+ for (const text of ['กุ้ง', 'ปี่', 'น้ำ', 'กุ้ง ปี่ น้ำ Hi']) {
+  const settings = {text, font:'Elegant Script', diameter:10, gap:1};
+  const spec = await ensureLetteringFont(settings.font, text);
+  if (!spec.includes('MittenBox Mali')) throw Error('Thai face not in canvas stack');
+  const layout = await letteringLayout(settings);
+  if (layout !== await letteringLayout({...settings,material:'Pearl'})) throw Error('material invalidated geometry cache');
+  const {width, height, points} = layout;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.font = spec;
+  const bounds = ctx.measureText(text);
+  ctx.fillText(text, 14+bounds.actualBoundingBoxLeft, 14+bounds.actualBoundingBoxAscent);
+  const rgba = ctx.getImageData(0,0,width,height).data;
+  const ink = Uint8Array.from({length:width*height}, (_,i) => rgba[i*4+3] > 100 ? 1 : 0);
+  const centers = new Set(points.map(([x,y])=>y*width+x));
+  let count = 0;
+  for (let i = 0; i < ink.length; i++) {
+   if (!ink[i]) continue;
+   const queue = [i];
+   ink[i] = 0;
+   for (const pixel of queue) {
+    for (let dy=-1;dy<=1;dy++) for (let dx=-1;dx<=1;dx++) {
+     const x = pixel%width+dx, y = Math.floor(pixel/width)+dy, neighbor = y*width+x;
+     if (x>=0 && x<width && y>=0 && y<height && ink[neighbor]) {
+      ink[neighbor] = 0;
+      queue.push(neighbor);
+     }
+    }
+   }
+   if (!queue.some(pixel=>centers.has(pixel))) throw Error('missing mark/stroke in '+text);
+   count++;
+  }
+  if (count < 3) throw Error('expected separate Thai marks in '+text);
+ }
+
  const width=30,height=30,mask=new Uint8Array(width*height);for(let y=5;y<25;y++)for(let x=5;x<25;x++)mask[y*width+x]=1;
  const expected=sampleMask(mask,width,height,4,1);
  const worker=new Worker(new URL('../src/lettering.worker.mjs',import.meta.url),{type:'module'});

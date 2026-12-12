@@ -1,10 +1,40 @@
 export const presets=Object.freeze({Everyday:['Happy','Lucky','Lovely','Sweet','Dream','Smile','Magic','Shine','Angel','Darling','Pretty','Wish','XOXO','Forever','Sparkle'],Love:['Love You','My Love','With Love','Be Mine','Kiss Me','Miss You','Sweetheart','You & Me','Always & Forever','Love Always'],Friendship:['Best Friends','My Favorite','Besties','Together','Friends Forever'],Holidays:['Merry Christmas','Merry & Bright','Ho Ho Ho','Let It Snow','Joy','Noel','Xmas','Happy New Year','Cheers','New Beginnings',"Happy Valentine's Day",'Be My Valentine','Cupid','Happy Halloween','Boo!','Trick or Treat','Happy Easter','Hoppy Easter'],Celebrations:['Happy Birthday','Make a Wish','Birthday Girl','Birthday Boy','Happy Anniversary','Forever Yours','Congrats','You Did It','Class of 2027','Congratulations','Thank You','Good Luck','Celebrate','Best Wishes']});
 import {fonts,ensureLetteringFont} from './lettering-fonts.mjs';
 export {fonts};
-export const validText=t=>typeof t==='string'&&t.length<=100&&/^[A-Za-z0-9 &'!.,?+\-:()]+$/.test(t)&&/[A-Za-z0-9]/.test(t);
+const allowedText = /^[A-Za-z0-9ก-ฺเ-๛ &'!.,?+\-:()]+$/u;
+const visibleLetter = /[A-Za-z0-9ก-ฮะาำเ-ไ๐-๙]/u;
+const orphanThaiMark = /(?:^|[^ก-ฮัิ-ฺ็-๎])[ัิ-ฺ็-๎]/u;
+
+export function validText(text) {
+  return typeof text === 'string' && text.length <= 100 &&
+    allowedText.test(text) && visibleLetter.test(text) && !orphanThaiMark.test(text);
+}
+
 import {sampleMask} from './lettering-mask.mjs';
 export {sampleMask};
-async function computeLayout(s){if(!validText(s.text)||!Object.hasOwn(fonts,s.font))throw RangeError('Invalid English lettering');const font=await ensureLetteringFont(s.font,s.text);const c=document.createElement('canvas'),ctx=c.getContext('2d');ctx.font=font;const m=ctx.measureText(s.text),pad=s.diameter+4,l=m.actualBoundingBoxLeft||0,r=m.actualBoundingBoxRight||m.width,t=m.actualBoundingBoxAscent||190,b=m.actualBoundingBoxDescent||0;c.width=Math.ceil(l+r+2*pad);c.height=Math.ceil(t+b+2*pad);ctx.font=font;ctx.fillText(s.text,pad+l,pad+t);const rgba=ctx.getImageData(0,0,c.width,c.height).data,mask=Uint8Array.from({length:c.width*c.height},(_,i)=>rgba[i*4+3]>100?1:0);return {width:c.width,height:c.height,points:await workerSample(mask,c.width,c.height,s.diameter,s.gap)};}
+
+async function computeLayout({text, font: style, diameter, gap}) {
+  if (!validText(text) || !Object.hasOwn(fonts, style)) throw RangeError('Invalid lettering');
+  if (!Number.isFinite(diameter) || diameter < 4 || diameter > 30 ||
+      !Number.isFinite(gap) || gap < 0 || gap > 20) throw RangeError('Invalid lettering geometry');
+  const font = await ensureLetteringFont(style, text);
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.font = font;
+  const metrics = ctx.measureText(text);
+  const pad = diameter + 4;
+  const left = metrics.actualBoundingBoxLeft;
+  const top = metrics.actualBoundingBoxAscent;
+  canvas.width = Math.ceil(left + metrics.actualBoundingBoxRight + 2 * pad);
+  canvas.height = Math.ceil(top + metrics.actualBoundingBoxDescent + 2 * pad);
+  ctx.font = font;
+  // Rasterize the full run so the browser shapes above- and below-base marks together.
+  ctx.fillText(text, pad + left, pad + top);
+  const {width, height} = canvas;
+  const rgba = ctx.getImageData(0, 0, width, height).data;
+  const mask = Uint8Array.from({length: width * height}, (_, i) => rgba[i * 4 + 3] > 100 ? 1 : 0);
+  return {width, height, points: await workerSample(mask, width, height, diameter, gap)};
+}
 
 import {createCache} from './editor-cache.mjs';
 const layouts=createCache(16);
