@@ -3,6 +3,9 @@ import {assetCategories,getAsset} from './sticker-registry.mjs';
 import {categoryAssets,normalizeSticker,previewSource,colorOptions,tintModes} from './sticker-inspector.mjs';
 import StickerPreview from './StickerPreview';
 import {canPublish} from './sticker-registry.mjs';
+import {createCache} from './editor-cache.mjs';
+const thumbnails=createCache(64);
+function Thumbnail({asset}){const [failed,F]=useState(false);const src=thumbnails.get(asset.thumbnailPath,()=>import.meta.env.BASE_URL+asset.thumbnailPath.replace(/^\//,''));return failed?<span aria-hidden="true">◇</span>:<Thumbnail key={a.thumbnailPath} asset={a}/>;}
 const labels={'rhinestones':['Rhinestones','เพชร'],'puffy-pearl':['Puffy Pearl','มุกนูน'],'pearls':['Pearls','มุก'],'mixed-charms':['Mixed Charms','ของตกแต่ง'],'pearl-frames':['Pearl Frames','กรอบมุก'],'christmas-realistic':['Christmas Realistic','คริสต์มาสภาพจริง'],'christmas-illustrated':['Christmas Illustrated','คริสต์มาสภาพวาด']};
 export default function StickerLibrary({tr,onAdd}){
  const [category,C]=useState(assetCategories[0]),[state,S]=useState(()=>normalizeSticker({assetId:categoryAssets(assetCategories[0])[0].id})),[hex,H]=useState(state.color);
