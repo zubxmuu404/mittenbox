@@ -110,3 +110,26 @@ test('failed font downloads can retry without fallback',async()=>{
  await ensureLetteringFont('Elegant Script','Hi',doc,Face);
  assert.equal(attempts,2);
 });
+
+import {frameRegistry,getFrame} from '../src/frame-registry.mjs';
+import {textureRegistry,getTexture,canPublishTexture} from '../src/texture-registry.mjs';
+test('5F frozen registry counts, IDs and slot counts',()=>{
+ assert.equal(frameRegistry.length,22);assert.equal(textureRegistry.length,20);
+ assert.deepEqual(frameRegistry.map(f=>f.id),Array.from({length:22},(_,i)=>'F'+String(i+1).padStart(2,'0')));
+ assert.equal(new Set(textureRegistry.map(t=>t.id)).size,20);
+ assert.deepEqual(frameRegistry.map(f=>f.slotCount),[1,1,4,1,4,1,3,1,2,1,1,1,4,2,2,4,1,1,1,4,3,6]);
+ for(const f of frameRegistry){assert.ok(getTexture(f.preset.texture.id));assert.match(f.preset.baseColor,/^#[0-9A-F]{6}$/);assert.match(f.preset.pattern.color,/^#[0-9A-F]{6}$/);assert.equal(f.preset.frameId,f.id)}
+});
+test('5F bespoke recipes and approved V7 preset preserved',()=>{
+ assert.deepEqual(frameRegistry.slice(0,7).map(f=>f.preset.recipeId),['pink','lace','four','stripe','hearts','land','strip']);
+ for(const f of frameRegistry.slice(0,7)){assert.equal(f.preset.pattern.size,null);assert.equal(f.preset.pattern.spacing,null)}
+ assert.deepEqual(getFrame('F19').preset.pattern,{motif:'star',placement:'gingham',color:'#304D82',size:10,spacing:18});
+ assert.equal(getFrame('F14').preset.pattern.placement,'plaid');
+ assert.equal(getFrame('F21').preset.pattern.placement,'plain');
+});
+test('5F texture rights gate blocks unverified assets and unsafe paths',()=>{
+ for(const t of textureRegistry){assert.equal(t.assetPath,null);assert.equal(canPublishTexture(t),false);assert.equal(t.width,236);assert.equal(t.height,436)}
+ const t=getTexture('fine-paper');assert.equal(canPublishTexture({...t,assetRights:'verified',assetPath:'assets/textures/fine-paper.png'}),true);
+ for(const assetPath of ['../fine-paper.png','https://example.com/a.png','assets/textures/../a.png',null])assert.equal(canPublishTexture({...t,assetRights:'verified',assetPath}),false);
+ assert.equal(canPublishTexture(null),false);
+});
