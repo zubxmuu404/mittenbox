@@ -17,3 +17,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Chromium browser smoke test
+        run: |
+          npm run dev -- --host 127.0.0.1 > /tmp/mitten-vite.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/ >/dev/null && break; sleep 1; done
+          CHROME=$(command -v google-chrome || command -v chromium)
+          timeout 60 "$CHROME" --headless --no-sandbox --disable-dev-shm-usage --virtual-time-budget=20000 --dump-dom http://127.0.0.1:5173/tests/browser-lettering.html > /tmp/browser-result.html
+          cat /tmp/browser-result.html
+          grep -F '<pre id="result">PASS</pre>' /tmp/browser-result.html
