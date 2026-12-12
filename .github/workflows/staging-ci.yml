@@ -20,10 +20,12 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - name: Responsive browser regression
         run: |
+          export MITTENBOX_LOCAL_DATA_DIR="$(mktemp -d)"
           npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/mittenbox.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ && break; sleep 1; done
           python tests/browser-responsive.py
           python tests/browser-beads.py
+          python tests/browser-publishing.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

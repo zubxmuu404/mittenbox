@@ -1,6 +1,13 @@
-# MittenBox — Project Foundation 0.1
-Approved V2.1 assets and layout data. Node 22.12+ recommended.
+# MittenBox
 
-Run `npm install`, `npm run dev`, `npm test`, `npm run build`.
+MittenBox is a React and Vite editor for handmade scrapbook calendars. The existing Render static site can host the public home page and local editor preview.
 
-Foundation includes localized landing demo, setup form and local gift layout preview. No persistence of calendar data, real editor, picture upload, production animation, Supabase, publishing or deployment yet. Language preference is local only. Google Fonts require network. See docs/handoff.md for locked requirements. GitHub Pages deployment is not enabled; Vite uses relative base for project sites. Create a new repository named mittenbox and upload the contents (not the parent folder). Do not commit secrets. No font binaries distributed.
+## Publishing
+
+The publication API stores a versioned calendar snapshot, including door coordinates, paper settings, content and uploaded images. Images are stored inside the private database document and returned through the same authorized endpoint as the rest of the calendar. A publication accepts up to 30 MiB of JSON with supported raster images, including base64 encoding overhead. The separate recipient and edit tokens are hashed in storage and checked against the 30-day deadline on the server. Editing keeps the same links and expiry.
+
+For a hosted publication environment, apply `supabase/publishing.sql` to the Staging Supabase project. Host the built app on a Node web service with `npm ci && npm test && npm run build` as the build command and `npm start` as the start command. Configure `SUPABASE_URL` and the server-only `SUPABASE_SERVICE_ROLE_KEY` in the service environment. The server serves the UI and API from the same origin. A static-only deployment cannot run the publication API.
+
+For development, set `MITTENBOX_LOCAL_DATA_DIR` to a private temporary directory before running `npm run dev`. This enables a local file-backed store. The hosted server requires Supabase and disables publishing when its configuration is absent.
+
+The public homepage is eligible for discovery through its title, description and robots file. Private link tokens travel in URL fragments and API authorization headers. API responses are private, non-cacheable and marked noindex. See [the handoff](docs/handoff.md) for the original design requirements.

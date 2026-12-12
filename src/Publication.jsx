@@ -1,0 +1,86 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {FreeformCanvas} from './CalendarBuilder';
+import {normalizeBox} from './paper-settings.mjs';
+import {allOpened,openingDuration,readOpened,writeOpened} from './opening-state.mjs';
+import GiftPattern from './GiftPattern';
+
+const text = (lang,en,th) => lang === 'th' ? th : en;
+export function RecipientCalendar({publication}) {
+  const {id,calendar} = publication;
+  const {name,to,from,lang,ratio,design,layout,boxes} = calendar;
+  const {type,style,doors,picture} = design;
+  const tr = (en,th) => text(lang,en,th);
+  const ids = layout.cells.map(cell => cell.id);
+  const key = 'mittenbox-opened-'+id;
+  const [opened,setOpened] = useState(() => readOpened(localStorage,key,ids));
+  const [popup,setPopup] = useState(null);
+  const [opening,setOpening] = useState(null);
+  const timer = useRef(null);
+  const busy = useRef(false);
+  const dialog = useRef(null);
+  useEffect(() => {writeOpened(localStorage,key,opened);},[key,opened]);
+  useEffect(() => () => clearTimeout(timer.current),[]);
+  useEffect(() => {if (popup !== null) dialog.current.showModal();},[popup]);
+
+  function open(door) {
+    if (busy.current) return;
+    if (opened.includes(door)) {
+      setPopup(door);
+      return;
+    }
+    const duration = openingDuration(type,doors[door].p,matchMedia('(prefers-reduced-motion: reduce)').matches);
+    busy.current = true;
+    setOpening(door);
+    timer.current = setTimeout(() => {
+      setOpened(values => [...values,door]);
+      setOpening(null);
+      setPopup(door);
+      busy.current = false;
+    },duration);
+  }
+
+  const box = normalizeBox(boxes[popup]);
+  const [rw,rh] = ratio.split(':').map(Number);
+  const width = picture ? Math.max(1,picture.w/picture.h/(rw/rh))*picture.zoom : 1;
+  const height = picture ? Math.max(1,(rw/rh)/(picture.w/picture.h))*picture.zoom : 1;
+  return <section>
+    <h1>{name}</h1>
+    <p>{tr('To','ถึง')} {to} · {tr('From','จาก')} {from}</p>
+    <div className="calendar-scroll"><div className={'calendar builder-calendar '+(type==='picture'?'picture-calendar':'')}
+      style={{aspectRatio:ratio.replace(':','/'),'--calendar-min-width':layout.minCanvasWidth+'px',backgroundColor:style.background}}>
+      {type==='picture' && <img className="builder-picture" alt="" src={picture.url}
+        style={{width:width*100+'%',height:height*100+'%',left:(1-width)*picture.x+'%',top:(1-height)*picture.y+'%'}}/>}
+      {layout.cells.map(({id,x,y,w,h}) => {
+        const {color,pattern,number,border,p} = doors[id];
+        const gift = type==='gift';
+        const used = opened.includes(id);
+        const gap = gift ? style.gap : 0;
+        const cls = 'door reveal-door'+(gift?'':' picture-cell picture-reveal')+
+          (used?' opened-box':'')+(opening===id?' is-opening':'');
+        return <button type="button" key={id} aria-label={tr('Box','กล่อง')+' '+id} className={cls}
+          aria-disabled={opening!==null} onClick={() => open(id)}
+          style={{left:`calc(${x*100}% + ${gap/2}px)`,top:`calc(${y*100}% + ${gap/2}px)`,
+            width:`calc(${w*100}% - ${gap}px)`,height:`calc(${h*100}% - ${gap}px)`,
+            '--box-color':color,'--pattern-color':pattern,'--number-color':gift?number:(style.number??'#FAF7EF'),
+            borderColor:gift?border:style.border,borderWidth:gift?style.weight:1}}>
+          <span className="reveal-cavity" aria-hidden="true"/>
+          {(!used || !gift) && <span className={'reveal-lid '+(gift?'gift-pattern pattern-'+p:'picture-lid')}>
+            {gift && <GiftPattern p={p}/>}<span className="box-number">{id}</span>
+            {gift && p==='ribbon' && <svg className="ribbon-bow" viewBox="0 0 100 75" aria-hidden="true">
+              <path d="M50 30C5 -8 0 55 50 30C95 -8 100 55 50 30M50 30L28 70M50 30L72 70" fill="none" stroke="currentColor" strokeWidth="4"/>
+            </svg>}
+          </span>}
+        </button>;
+      })}
+    </div></div>
+    {allOpened(opened,ids) && <button type="button" onClick={() => setOpened([])}>
+      {tr('Open them all over again','เปิดกล่องทั้งหมดอีกครั้ง')}
+    </button>}
+    {popup !== null && <dialog ref={dialog} className="scrapbook-preview-dialog recipient-dialog" onClose={() => setPopup(null)}>
+      <button className="close" aria-label={tr('Close preview','ปิดตัวอย่าง')} onClick={() => dialog.current.close()}>×</button>
+      <h2>{tr('Box','กล่อง')} {popup}</h2>
+      <FreeformCanvas items={box.items} ratio={box.paper.ratio} paperSettings={box.paper} tr={tr} readonly/>
+      <img className="heart-divider" src={import.meta.env.BASE_URL+'assets/illustrations/heart-divider.svg'} alt=""/>
+    </dialog>}
+  </section>;
+}
