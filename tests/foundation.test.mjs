@@ -68,3 +68,15 @@ test('motif default coordinates match Python V2 weighted checksums',()=>{const e
 import {createCache} from '../src/editor-cache.mjs';
 test('LRU cache reuses values and evicts least recently used',()=>{const c=createCache(2);let calls=0;const f=()=>++calls;assert.equal(c.get('a',f),1);assert.equal(c.get('b',f),2);assert.equal(c.get('a',f),1);assert.equal(c.get('c',f),3);assert.equal(c.size,2);assert.equal(c.get('b',f),4);c.clear();assert.equal(c.size,0);assert.throws(()=>createCache(0))});
 test('cached motif benchmark preserves coordinates',()=>{const c=createCache(64),n=100;let start=performance.now();for(let i=0;i<n;i++)positions('Heart',.045,.004);const cold=performance.now()-start;start=performance.now();let calls=0;for(let i=0;i<n;i++)c.get('heart',()=>{calls++;return positions('Heart',.045,.004)});const warm=performance.now()-start;assert.equal(calls,1);assert.deepEqual(c.get('heart',()=>null),positions('Heart',.045,.004));console.log(JSON.stringify({benchmark:'motif cache',iterations:n,uncachedMs:cold,cachedMs:warm}));});
+
+import {createHash as coordinateHash} from 'node:crypto';
+// Reference: original Python motif_reference_cases.json, 252 cases.
+// Quantize each ordered X/Y coordinate to 1e-8 before hashing.
+test('all ordered motif coordinates match Python V2 reference fingerprint',()=>{
+ const cases=[];let count=0;
+ for(const name of motifNames)for(const d of [.015,.045,.09,.15])for(const g of [0,.004,.08]){
+ const p=positions(name,d,g);count+=p.length;cases.push([name,p.map(pair=>pair.map(v=>Math.round(v*1e8)))]);
+ }
+ assert.equal(cases.length,252);assert.equal(count,12282);
+ assert.equal(coordinateHash('sha256').update(JSON.stringify(cases)).digest('hex'),'08ba54df65c79938b056a56d4829e045e591266585ea63ad28c2cd5dcfb09c83');
+});
