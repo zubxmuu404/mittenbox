@@ -21,7 +21,19 @@ jobs:
         run: |
           npm run dev -- --host 127.0.0.1 > /tmp/mitten-vite.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:5173/ >/dev/null && break; sleep 1; done
-          CHROME=$(command -v google-chrome || command -v chromium)
-          timeout 60 "$CHROME" --headless --no-sandbox --disable-dev-shm-usage --virtual-time-budget=20000 --dump-dom http://127.0.0.1:5173/tests/browser-lettering.html > /tmp/browser-result.html
-          cat /tmp/browser-result.html
-          grep -F '<pre id="result">PASS</pre>' /tmp/browser-result.html
+          python -m pip install playwright==1.57.0
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import shutil
+          with sync_playwright() as p:
+              browser=p.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'))
+              try:
+                  page=browser.new_page()
+                  page.goto('http://127.0.0.1:5173/tests/browser-lettering.html',wait_until='domcontentloaded')
+                  page.wait_for_function("document.querySelector('#result')?.textContent !== 'pending'",timeout=30000)
+                  result=page.locator('#result').inner_text()
+                  print(result)
+                  assert result == 'PASS', result
+              finally:
+                  browser.close()
+          PY
