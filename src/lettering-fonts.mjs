@@ -1,15 +1,17 @@
-// Exact faces used by Python V2. Never silently substitute a different family.
-export const fonts=Object.freeze({'Elegant Script':'190px "La Belle Aurore"','Romantic Serif':'italic 190px "MittenBox DejaVu Serif"','Classic Serif':'bold 190px "MittenBox DejaVu Serif"','Playful Rounded':'bold 190px "MittenBox Lato"'});
-const localFaces={'Romantic Serif':['MittenBox DejaVu Serif','DejaVu Serif Italic','italic','400'],'Classic Serif':['MittenBox DejaVu Serif','DejaVu Serif Bold','normal','700'],'Playful Rounded':['MittenBox Lato','Lato Bold','normal','700']};
+const faces=Object.freeze({'Elegant Script':['MittenBox Script','script','normal','400'],'Romantic Serif':['MittenBox DejaVu Serif','romantic','italic','400'],'Classic Serif':['MittenBox DejaVu Serif','classic','normal','700'],'Playful Rounded':['MittenBox Lato','rounded','normal','700']});
+export const fonts=Object.freeze(Object.fromEntries(Object.entries(faces).map(([k,[family,,slant,weight]])=>[k,slant+' '+weight+' 190px "'+family+'"'])));
+const cache=new WeakMap();
 export async function ensureLetteringFont(style,text,doc=globalThis.document,Face=globalThis.FontFace){
- if(!Object.hasOwn(fonts,style))throw RangeError('Unknown lettering font');
- const spec=fonts[style];
- if(localFaces[style]){
- const [family,local,slant,weight]=localFaces[style];
- const face=await new Face(family,'local("'+local+'")',{style:slant,weight}).load();
- doc.fonts.add(face);
+ if(!Object.hasOwn(faces,style))throw RangeError('Unknown lettering font');
+ let entries=cache.get(doc);if(!entries){entries=new Map();cache.set(doc,entries)}
+ if(!entries.has(style)){
+  const [family,file,slant,weight]=faces[style];
+  const url=new URL((import.meta.env?.BASE_URL??'/')+'assets/fonts/'+file+'.woff2',doc.baseURI);
+  const pending=Promise.resolve().then(async()=>{const face=await new Face(family,'url("'+url.href+'") format("woff2")',{style:slant,weight}).load();doc.fonts.add(face);return face});
+  entries.set(style,pending);pending.catch(()=>{if(entries.get(style)===pending)entries.delete(style)});
  }
- const loaded=await doc.fonts.load(spec,text);
- if(!loaded.length||!doc.fonts.check(spec,text))throw Error('Required lettering font unavailable: '+style);
- return spec;
+ const face=await entries.get(style);
+ const loaded=await doc.fonts.load(fonts[style],text);
+ if(!loaded.includes(face)||!doc.fonts.check(fonts[style],text))throw Error('Required lettering font unavailable: '+style);
+ return fonts[style];
 }
