@@ -20,7 +20,7 @@ with sync_playwright() as p:
         if w>=900 and w>h: assert preview["x"]>controls["x"]
         else: assert preview["y"]<controls["y"]
         page.screenshot(path=str(out/f"{w}-style.png"),full_page=True)
-        page.get_by_role("button",name="Continue to boxes").click()
+        page.get_by_role("button",name="Next: Boxes").click()
         expect(page.locator(".canvas-actions svg").first).to_be_visible()
         canvas=page.locator(".builder-preview").bounding_box()
         tools=page.locator(".builder-controls").bounding_box()
@@ -32,6 +32,22 @@ with sync_playwright() as p:
         assert not page.locator(".calendar-overview details").evaluate("(e)=>e.open")
         page.get_by_role("button",name="Stickers",exact=True).click()
         expect(page.get_by_role("button",name="acrylic-01")).to_be_visible()
+        if w >= 900 and w > h:
+            right = page.locator(".builder-preview")
+            expect(right).to_have_css("position","sticky")
+            bar = right.locator(".preview-toolbar")
+            expect(bar).to_have_css("position","sticky")
+            a, b = page.evaluate("""() => {
+                const panel = document.querySelector('.builder-preview');
+                const measure = () => panel.getBoundingClientRect().top;
+                const top = panel.getBoundingClientRect().top + window.scrollY;
+                window.scrollTo(0,top + 30);
+                const first = measure();
+                window.scrollTo(0,top + 130);
+                return [first,measure()];
+            }""")
+            assert abs(a - b) < 2 and abs(a - 12) < 2, (a,b)
+
         page.get_by_role("button",name="Add sticker").click()
         expect(page.locator(".active-library")).to_have_count(0)
         expect(page.locator(".object-transform")).to_be_visible()

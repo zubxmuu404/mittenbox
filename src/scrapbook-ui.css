@@ -8,3 +8,19 @@
 .scrapbook-grid>.calendar-overview{grid-column:1/-1;order:2;min-width:0;border-top:1px dashed #987456;padding-top:12px}.scrapbook-grid>.empty-style-preview{display:none}.scrapbook-grid>.style-overview{min-width:0;grid-column:2;grid-row:1;position:sticky;top:12px}@media(max-width:899px),(orientation:portrait) and (max-width:1100px){.scrapbook-grid>.style-overview{order:-1;position:static}}
 
 .scrapbook-grid .box-navigation{display:flex;align-items:center;justify-content:space-between;gap:4px;border-bottom:1px dotted #987456}.box-navigation button{min-height:44px;min-width:44px}.scrapbook-grid .canvas-actions button{flex:1;min-width:0;min-height:48px}.scrapbook-grid .style-overview,.scrapbook-grid .calendar-overview{width:100%;max-width:100%;min-width:0}.scrapbook-grid .calendar-scroll{width:100%;overflow:auto}.scrapbook-grid .builder-calendar{width:100%;max-width:none}.scrapbook-grid .inspector-section{border:0;border-bottom:1px dotted #987456;padding:8px 0}.scrapbook-grid summary{cursor:pointer;min-height:36px;padding:8px 0}.scrapbook-grid .style-overview>details>summary{font-size:1.25rem}.scrapbook-grid .builder-preview{scroll-margin-top:12px}.scrapbook-grid .content-editor textarea{width:100%;min-height:96px;font-size:16px}.scrapbook-grid .calendar-overview>details{width:100%}
+
+.builder-step-nav{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #B99A7B;padding:0 0 10px;margin:0 0 18px}
+.builder-step-nav button{min-height:44px;padding:0 8px}
+.builder-step-nav button:last-child:not(:first-child){font-weight:600}
+.publishing-step{max-width:620px;margin-inline:auto}
+.publication-support{border-top:1px solid #D5C1AD;margin-top:24px;padding-top:8px}
+.scrapbook-grid .style-overview{align-self:start}
+@media(min-width:900px) and (orientation:landscape),(min-width:1101px){
+ .scrapbook-grid>.style-overview{max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+ .scrapbook-grid.editing-grid>.builder-preview{position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+ .editing-grid .preview-toolbar{position:sticky;top:0;z-index:5;background:#FAF7EF}
+}
+@media(max-width:899px),(orientation:portrait) and (max-width:1100px){
+ .scrapbook-grid.editing-grid>.builder-preview{max-height:none;overflow:visible}
+ .editing-grid .preview-toolbar{position:sticky;top:0;z-index:4;background:#FAF7EF}
+}

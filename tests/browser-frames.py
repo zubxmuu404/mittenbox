@@ -10,7 +10,7 @@ with sync_playwright() as p:
     page.locator(".hero button.primary").click()
     for field in page.locator("form input").all(): field.fill("Integration test")
     page.locator("form button.primary").click()
-    page.get_by_role("button",name="Continue to boxes").click()
+    page.get_by_role("button",name="Next: Boxes").click()
     page.get_by_role("button",name="Photo",exact=True).click()
     frames=page.locator("button").filter(has=page.locator("svg mask"))
     assert frames.count()>=22, frames.count()

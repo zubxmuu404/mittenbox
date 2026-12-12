@@ -19,7 +19,7 @@ def open_editor(page):
     for field in page.locator("form input").all()[:3]:
         field.fill("Photographic bead regression")
     page.locator("form .primary").click()
-    page.get_by_role("button", name="Continue to boxes").click()
+    page.get_by_role("button", name="Next: Boxes").click()
 
 
 def check_motif(page, width):

@@ -15,21 +15,36 @@ export function publicationError(lang,error) {
   }
 }
 
-export function PublishControls({lang, calendar, owner}) {
+function supportUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol==='https:' && !url.username && !url.password ? url.href : null;
+  } catch {return null;}
+}
+
+const support = supportUrl(import.meta.env.VITE_MITTENBOX_SUPPORT_URL);
+
+export function PublishControls({lang, calendar, owner, active}) {
   const [result,setResult] = useState(null);
   const [status,setStatus] = useState('');
-  const [available,setAvailable] = useState(Boolean(owner));
+  const [available,setAvailable] = useState(owner ? true : null);
+  const [copyStatus,setCopyStatus] = useState('');
   const pending = useRef(false);
   const revision = useRef(owner?.revision);
   const tr = (en,th) => text(lang,en,th);
   useEffect(() => {
+    if (!active) {
+      if (!pending.current) setStatus('');
+      setCopyStatus('');
+      return;
+    }
     if (owner) return;
     const controller = new AbortController();
     publicationRequest('/status',{signal:controller.signal}).then(data => {
       if (!controller.signal.aborted) setAvailable(data.enabled);
-    }).catch(() => {});
+    }).catch(() => {if (!controller.signal.aborted) setAvailable(false);});
     return () => controller.abort();
-  },[owner]);
+  },[owner,active]);
 
   async function save() {
     if (pending.current) return;
@@ -50,7 +65,8 @@ export function PublishControls({lang, calendar, owner}) {
     }
   }
 
-  if (!available) return null;
+  if (available === null) return <p role="status">{tr('Checking publishing…','กำลังตรวจสอบการเผยแพร่…')}</p>;
+  if (!available) return <p role="status">{publicationError(lang)}</p>;
   return <section className="publication-controls" aria-label={tr('Publish calendar','เผยแพร่ปฏิทิน')}>
     <button type="button" className="primary" onClick={save} disabled={status==='saving'}>
       {owner || result ? tr('Save changes','บันทึกการแก้ไข') : tr('Publish calendar','เผยแพร่ปฏิทิน')}
@@ -61,13 +77,23 @@ export function PublishControls({lang, calendar, owner}) {
       <p>{tr('Links are valid until','ลิงก์ใช้ได้ถึง')} {new Date(result.expiresAt).toLocaleString(lang==='th'?'th-TH':'en')}</p>
       {[['view',tr('Recipient link','ลิงก์สำหรับผู้รับ')],['edit',tr('Private edit link','ลิงก์แก้ไขส่วนตัว')]].map(([role,label]) =>
         <label key={role}>{label}
-          <input type="url" readOnly value={publicationLink(role,result[role])} onFocus={e => e.target.select()}/>
-          <button type="button" onClick={e => {
+          <input type="url" readOnly aria-label={label} value={publicationLink(role,result[role])} onFocus={e => e.target.select()}/>
+          <button type="button" aria-label={tr('Copy','คัดลอก')+' '+label} onClick={async e => {
             const field = e.currentTarget.previousElementSibling;
             field.select();
-            navigator.clipboard?.writeText(field.value).catch(() => {});
+            try {
+              await navigator.clipboard.writeText(field.value);
+              setCopyStatus(tr('Link copied.','คัดลอกลิงก์แล้ว'));
+            } catch {
+              setCopyStatus(tr('Link selected. Copy it from the field.','เลือกลิงก์แล้ว คัดลอกจากช่องได้เลย'));
+            }
           }}>{tr('Copy','คัดลอก')}</button>
         </label>)}
+      {copyStatus&&<p aria-live="polite">{copyStatus}</p>}
+      {support&&<aside className="publication-support">
+        <p>{tr('Enjoying MittenBox? Support is always optional.','ชอบ MittenBox? สนับสนุนเราได้ตามสมัครใจ ♡')}</p>
+        <a href={support} target="_blank" rel="noopener noreferrer">{tr('Support MittenBox','สนับสนุน MittenBox')} ↗</a>
+      </aside>}
     </>}
   </section>;
 }

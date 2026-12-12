@@ -13,3 +13,5 @@ For a same-origin Node deployment, apply `supabase/publishing.sql` to the Stagin
 For development, set `MITTENBOX_LOCAL_DATA_DIR` to a private temporary directory before running `npm run dev`. This enables a local file-backed store. The hosted server requires Supabase and disables publishing when its configuration is absent.
 
 The public homepage is eligible for discovery through its title, description and robots file. Private link tokens travel in URL fragments and API authorization headers. API responses are private, non-cacheable and marked noindex. See [the handoff](docs/handoff.md) for the original design requirements.
+
+To enable the optional creator-only support link below the published links, set `VITE_MITTENBOX_SUPPORT_URL` to your public HTTPS support page before building. The section stays hidden while the setting is empty.

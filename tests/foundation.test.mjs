@@ -170,7 +170,7 @@ test('paper migration preserves legacy items and defaults',()=>{
  const items=[{id:'legacy',kind:'photo',frame:{type:'polaroid'}}];
  assert.equal(normalizeBox(items).items,items);
  assert.equal(normalizeBox(items).paper.color,'#FAF7EF');
- assert.equal(normalizePaper({ratio:'bad',color:'bad',strength:9}).strength,1);
+ assert.deepEqual(normalizePaper({ratio:'bad',color:'bad',strength:9,textureId:'fine-paper'}),normalizePaper());
 });
 test('paper history preserves items and isolates boxes',()=>{
  const items=[{id:'a'}],j={present:{1:items,2:[{id:'b'}]},past:{},future:{}};
@@ -182,7 +182,7 @@ test('paper history preserves items and isolates boxes',()=>{
  assert.equal(normalizeBox(undone.present[1]).paper.color,'#FAF7EF');
  assert.equal(normalizeBox(paperTravel(undone,1,true).present[1]).paper.ratio,'1:1');
 });
-test('paper rendering blocks unverified texture URLs',()=>{
+test('paper rendering ignores legacy texture choices',()=>{
  assert.deepEqual(paperStyle({color:'#123456',textureId:'fine-paper'}),{backgroundColor:'#123456'});
 });
 
@@ -231,4 +231,18 @@ test('Thai font is explicitly loaded and mixed lettering uses both shipped faces
  assert.equal(await ensureLetteringFont('Classic Serif','น้ำ A',doc,Face),
   'normal 700 190px "MittenBox Mali", "MittenBox DejaVu Serif"');
  assert.equal(added.length,2);
+});
+
+import {musicLink} from '../src/music-link.mjs';
+test('music providers return official embeds and external fallbacks',()=>{
+ const short=musicLink('https://youtube.com/shorts/M7lc1UVf-VE?si=tracking');
+ assert.equal(short.embed,'https://www.youtube.com/embed/M7lc1UVf-VE');
+ assert.equal(musicLink('https://music.youtube.com/watch?v=M7lc1UVf-VE').provider,'YouTube Music');
+ assert.equal(musicLink('https://open.spotify.com/intl-en/track/0VjIjW4GlUZAMYd2vXMi3b').embed,
+  'https://open.spotify.com/embed/track/0VjIjW4GlUZAMYd2vXMi3b');
+ assert.equal(musicLink('https://music.apple.com/us/album/sample/1234?i=5678').embed,
+  'https://embed.music.apple.com/us/album/sample/1234?i=5678');
+ assert.equal(musicLink('https://www.youtube.com/@musician').embed,null);
+ assert.equal(musicLink('https://youtube.com.invalid/watch?v=M7lc1UVf-VE'),null);
+ assert.equal(musicLink('https://someone:password@youtube.com/watch?v=M7lc1UVf-VE'),null);
 });

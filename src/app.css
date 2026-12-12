@@ -28,3 +28,20 @@
 .recipient-dialog .close{padding:0 6px}
 .picture-reveal .picture-lid{background:rgba(250,247,239,.16);border:1px dashed var(--number-color)}
 .picture-reveal.opened-box .picture-lid .box-number{visibility:hidden}
+
+.music-card{background:var(--music-paper);color:var(--music-ink);border:1px solid currentColor;border-radius:9px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;height:100%;padding:clamp(3px,var(--music-padding,1.4cqw),9px);overflow:hidden}
+.music-cover{height:min(10cqw,100%);max-height:44px;aspect-ratio:1;display:grid;place-items:center;background:#FAF7EF90;border:1px solid currentColor;border-radius:4px}
+.music-card-record .music-cover,.music-card-album .music-cover{border-radius:50%;background:repeating-radial-gradient(circle,currentColor 0 1px,#FAF7EF90 2px 4px)}
+.music-card-record .music-cover span,.music-card-album .music-cover span{background:#FAF7EF;border-radius:50%;padding:1px 4px}
+.music-card-ticket{border-style:dashed}
+.music-card-cassette .music-cover{aspect-ratio:3/2}
+.music-card-copy{min-width:0;display:grid;gap:2px;line-height:1.12}
+.music-card-copy strong,.music-card-copy small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-card-copy small{font-size:.88em}
+.music-card-copy button,.music-card-copy a{justify-self:start;padding:1px 0;text-decoration:underline;font-size:.94em}
+.music-player{max-width:calc(100% - 24px);width:560px}
+.music-player iframe{width:100%;aspect-ratio:16/9;border:0;display:block;margin-bottom:8px;min-height:200px}
+.music-card .music-motif{grid-row:4}
+.music-pattern-gingham .music-cover{background-image:repeating-linear-gradient(0deg,transparent 0 4px,#54372A18 4px 8px),repeating-linear-gradient(90deg,transparent 0 4px,#54372A18 4px 8px)}
+.music-pattern-stripes .music-cover{background-image:repeating-linear-gradient(90deg,transparent 0 4px,#54372A18 4px 8px)}
+.music-card-sample{font-size:11cqw;gap:3px}
