@@ -133,3 +133,15 @@ test('5F texture rights gate blocks unverified assets and unsafe paths',()=>{
  for(const assetPath of ['../fine-paper.png','https://example.com/a.png','assets/textures/../a.png',null])assert.equal(canPublishTexture({...t,assetRights:'verified',assetPath}),false);
  assert.equal(canPublishTexture(null),false);
 });
+
+import {getFrozenGeometry,materialMaskSVG} from '../src/frozen-frame-geometry.mjs';
+test('5F geometry matches registry dimensions and slot counts for all 22 frames',()=>{
+ for(const f of frameRegistry){const g=getFrozenGeometry(f.id);assert.equal(g.w*3,f.referenceWidth);assert.equal(g.h*3,f.referenceHeight);assert.equal(g.slots.length,f.slotCount);assert.ok(g.outer.length);assert.ok(Object.isFrozen(g.slots));const svg=materialMaskSVG(f.id);assert.ok(svg.includes('maskUnits="userSpaceOnUse"'));assert.ok(svg.includes('fill="black"'))}
+ assert.equal(getFrozenGeometry('unknown'),null);assert.throws(()=>materialMaskSVG('unknown'),RangeError);
+});
+test('5F scalloped eyelets separate from photo slots and mixed collage geometry',()=>{
+ const g=getFrozenGeometry('F02');assert.equal(g.eyelets.length,50);assert.equal(g.outer.length,51);assert.equal(g.slots.length,1);
+ assert.deepEqual(getFrozenGeometry('F22').slots.map(s=>s.type),['ellipse','rect','rect','rect','rect','ellipse']);
+ assert.equal(getFrozenGeometry('F21').slots.every(s=>s.type==='path'),true);
+ assert.equal(getFrozenGeometry('F07').slots.length,3);assert.equal(getFrozenGeometry('F16').slots.length,4);
+});
