@@ -91,3 +91,14 @@ test('worker message handler matches synchronous mask geometry and reports inval
  try{await import('../src/lettering.worker.mjs');const width=30,height=30,mask=new Uint8Array(width*height);for(let y=5;y<25;y++)for(let x=5;x<25;x++)mask[y*width+x]=1;
  const data={mask,width,height,diameter:4,gap:1};self.onmessage({data});assert.deepEqual(messages[0].points,sampleMask(mask,width,height,4,1));self.onmessage({data:{...data,width:0}});assert.equal(typeof messages[1].error,'string');}finally{delete globalThis.self;}
 });
+
+import {ensureLetteringFont} from '../src/lettering-fonts.mjs';
+test('lettering font loader refuses fallback and uses approved local face descriptors',async()=>{
+ const added=[];class Face{constructor(...args){this.args=args}async load(){return this}}
+ const doc={fonts:{add:f=>added.push(f),load:async()=>[{}],check:()=>true}};
+ await ensureLetteringFont('Romantic Serif','Happy',doc,Face);
+ assert.deepEqual(added[0].args,['MittenBox DejaVu Serif','local("DejaVu Serif Italic")',{style:'italic',weight:'400'}]);
+ await ensureLetteringFont('Classic Serif','Happy',doc,Face);await ensureLetteringFont('Playful Rounded','Happy',doc,Face);
+ assert.equal(added.length,3);
+ doc.fonts.load=async()=>[];await assert.rejects(ensureLetteringFont('Elegant Script','Happy',doc,Face),/unavailable/);
+});
