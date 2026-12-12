@@ -151,3 +151,14 @@ test('5F frozen accessories preserve source layer order',()=>{
  assert.equal((getFrozenGeometry('F10').accessories[0].svg.match(/<circle /g)||[]).length,14);
  assert.equal(Object.values(frameRegistry).filter(f=>getFrozenGeometry(f.id).accessories.length).length,5);
 });
+
+import {tintTexture,tileTexture} from '../src/texture-engine.mjs';
+test('5F texture tint neutral, clipping and zero strength',()=>{
+ assert.deepEqual([...tintTexture(Uint8Array.of(128,0,255),'#102030',1)],[16,32,48,255,0,0,0,255,143,159,175,255]);
+ assert.deepEqual([...tintTexture(Uint8Array.of(0),'#102030',0)],[16,32,48,255]);
+ assert.throws(()=>tintTexture(Uint8Array.of(128),'bad'),RangeError);
+});
+test('5F texture tiles repeat both axes',()=>{
+ assert.deepEqual([...tileTexture(Uint8Array.of(1,2,3,4),2,2,3,3)],[1,2,1,3,4,3,1,2,1]);
+ assert.throws(()=>tileTexture(Uint8Array.of(1),2,2,3,3),RangeError);
+});
