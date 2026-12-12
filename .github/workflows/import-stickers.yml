@@ -1,0 +1,65 @@
+name: Import approved sticker assets
+on:
+  push:
+    branches: [staging/sticker-preview]
+    paths:
+      - 'MittenBox_Sticker_Import.part1'
+      - 'MittenBox_Sticker_Import.part2'
+permissions:
+  contents: write
+concurrency:
+  group: mittenbox-sticker-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/staging/sticker-preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: staging/sticker-preview
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify and import approved package
+        shell: bash
+        run: |
+          cat MittenBox_Sticker_Import.part1 MittenBox_Sticker_Import.part2 > "$RUNNER_TEMP/stickers.zip"
+          echo "670a7d791bcfba68db232ff22631384ea06306dee83dc0b55281890905f9fce6  $RUNNER_TEMP/stickers.zip" | sha256sum -c -
+          python3 - <<'PY'
+          import os, zipfile, json, hashlib
+          from pathlib import Path
+          groups={'acrylic':range(1,15),'puffy':range(1,13),'pearls':range(1,5),'mixed':[i for i in range(1,28) if i!=4],'frames':range(1,10),'christmas_real':range(1,16),'christmas_illustrated':[i for i in range(1,38) if i!=36]}
+          ids={f'{p}-{i:02}' for p,ns in groups.items() for i in ns}
+          with zipfile.ZipFile(Path(os.environ['RUNNER_TEMP'])/'stickers.zip') as z:
+              rows=json.loads(z.read('manifest.json'))
+              assert len(rows)==116 and {r['id'] for r in rows}==ids
+              for r in rows:
+                  i=r['id']
+                  expected={f'public/assets/stickers/{i}.png',f'public/assets/stickers/thumbs/{i}.webp'}
+                  assert set(r['files'])==expected
+                  for name,sha in r['files'].items():
+                      data=z.read(name)
+                      assert hashlib.sha256(data).hexdigest()==sha,name
+                      p=Path(name)
+                      p.parent.mkdir(parents=True,exist_ok=True)
+                      p.write_bytes(data)
+          p=Path('src/sticker-registry.mjs')
+          s=p.read_text()
+          old="licenseStatus:preview?'preview-only':'unverified',assetPath:null,thumbnailPath:null"
+          new="licenseStatus:preview?'preview-only':'verified',assetPath:preview?null:'/assets/stickers/'+id+'.png',thumbnailPath:preview?null:'/assets/stickers/thumbs/'+id+'.webp'"
+          assert s.count(old)==1
+          p.write_text(s.replace(old,new))
+          PY
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Commit verified assets to staging only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/assets/stickers src/sticker-registry.mjs
+          git rm MittenBox_Sticker_Import.part1 MittenBox_Sticker_Import.part2
+          git commit -m "Import 116 approved sticker images and thumbnails"
+          git push origin HEAD:staging/sticker-preview
