@@ -202,3 +202,17 @@ test('opening durations support ribbon, picture and reduced motion',()=>{
 
 import {readFileSync as readHybridFile} from 'node:fs';
 test('Hybrid V2 imports all 22 approved frames without unverified textures',()=>{const frames=JSON.parse(readHybridFile(new URL('../src/hybrid-frame-data.json',import.meta.url),'utf8'));assert.equal(frames.length,22);assert.equal(new Set(frames.map(f=>f.id)).size,22);for(const f of frames){assert.equal(f.approval,'approved');assert.equal(f.texture,null);assert.ok(f.slots.length>0);for(const k of ['base','pattern','material-mask','decorations','recombined'])assert.ok(f.layers[k].startsWith('data:image/png;base64,'));}});
+
+import {beadAppearance,beadMaterialPatch,beadProfilePatch} from '../src/bead-material.mjs';
+test('photographic bead materials select the approved round masters and preserve independent tints',()=>{
+ const crystal={material:'acrylic',color:'#48AAFF',mode:'Iridescent',strength:0};
+ assert.deepEqual(beadAppearance(crystal),{...crystal,path:'/assets/stickers/acrylic-07.png'});
+ let pearl={...crystal,...beadMaterialPatch(crystal,'pearls')};
+ assert.equal(beadAppearance(pearl).path,'/assets/stickers/pearls-04.png');
+ assert.equal(pearl.strength,1);
+ pearl={...pearl,...beadProfilePatch(pearl,{color:'#FFBBAA',strength:.5})};
+ const restored={...pearl,...beadMaterialPatch(pearl,'acrylic')};
+ assert.deepEqual(beadAppearance(restored),beadAppearance(crystal));
+ assert.deepEqual(beadAppearance({...restored,...beadMaterialPatch(restored,'Pearl')}),beadAppearance(pearl));
+ assert.equal(beadAppearance({material:'Crystal',color:'#48AAFF'}).strength,1);
+});
