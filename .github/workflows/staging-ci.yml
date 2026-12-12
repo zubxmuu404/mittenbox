@@ -16,3 +16,15 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: pip install playwright==1.57.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Responsive browser regression
+        run: |
+          npm run dev -- --host 127.0.0.1 --port 4173 > /tmp/mittenbox.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ && break; sleep 1; done
+          python tests/browser-responsive.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: responsive-screenshots
+          path: responsive-screenshots/
