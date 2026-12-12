@@ -1,3 +1,4 @@
+import {record,travel} from './editor-history.mjs';
 import React,{useState,useEffect} from 'react';
 import {getLayout} from './layouts';
 import './builder.css';
@@ -76,8 +77,8 @@ export default function CalendarBuilder({lang,t,name,to,from,count,ratio,setRati
  const [paperRatios,PR]=useState({}); const [selectedContent,SC]=useState(null);
  const [contentBox,CB]=useState(1),[journal,J]=useState({present:{},past:{},future:{}}),[marked,M]=useState([]);
  const contents=journal.present;
- const CS=fn=>J(j=>{const next=fn(j.present);const keys=[...new Set([...Object.keys(j.present),...Object.keys(next)])].filter(k=>j.present[k]!==next[k]);if(!keys.length)return j;const past={...j.past},future={...j.future};for(const k of keys){past[k]=[...(past[k]??[]),j.present[k]??[]].slice(-60);future[k]=[]}return {present:next,past,future}});
- function history(k,redo=false){J(j=>{const source=redo?j.future:j.past,target=redo?j.past:j.future,stack=source[k]??[];if(!stack.length)return j;return {present:{...j.present,[k]:stack.at(-1)},[redo?'future':'past']:{...source,[k]:stack.slice(0,-1)},[redo?'past':'future']:{...target,[k]:[...(target[k]??[]),j.present[k]??[]].slice(-60)}}})}
+ const CS=fn=>J(j=>record(j,fn));
+ function history(k,redo=false){J(j=>travel(j,k,redo))}
  const editing=mode==='boxes',activeBox=Math.min(contentBox,count);
  const items=contents[activeBox]??[];
  useEffect(()=>{M([]);SC(null)},[activeBox]);
