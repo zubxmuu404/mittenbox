@@ -35,6 +35,11 @@ with sync_playwright() as p:
         page.get_by_role("button",name="Add sticker").click()
         expect(page.locator(".active-library")).to_have_count(0)
         expect(page.locator(".object-transform")).to_be_visible()
+        opacity=page.locator(".object-transform input[type=range]").nth(2)
+        expect(opacity).to_have_value("100")
+        opacity.fill("50")
+        expect(opacity).to_have_value("50")
+        opacity.fill("100")
         assert page.locator(".canvas-actions button").count()==6
         page.get_by_role("button",name="Preview box").click()
         expect(page.locator("dialog")).to_be_visible()
