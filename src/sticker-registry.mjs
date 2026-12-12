@@ -14,7 +14,7 @@ const pad=n=>String(n).padStart(2,'0');
 function entry(prefix,category,material,sourceId,n,preview=false){
  const id=prefix+'-'+pad(n);
  if(prefix==='mixed')material=metal.has(n)?'metal':mixedMaterial[n]??'mixed';
- return Object.freeze({id,category,material,sourceId,designStatus:preview?'reference-only':'approved',licenseStatus:preview?'preview-only':'unverified',assetPath:null,thumbnailPath:null,colorEngine:preview?null:({acrylic:'photographic-v2',puffy:'puffy-v1',pearls:'pearl-v1',metal:'metal-v1'}[material]??null)});
+ return Object.freeze({id,category,material,sourceId,designStatus:preview?'reference-only':'approved',licenseStatus:preview?'preview-only':'verified',assetPath:preview?null:'/assets/stickers/'+id+'.png',thumbnailPath:preview?null:'/assets/stickers/thumbs/'+id+'.webp',colorEngine:preview?null:({acrylic:'photographic-v2',puffy:'puffy-v1',pearls:'pearl-v1',metal:'metal-v1'}[material]??null)});
 }
 export const assetRegistry=Object.freeze([...groups.flatMap(([p,c,m,s,ns])=>ns.map(n=>entry(p,c,m,s,n))),entry('acrylic','rhinestones','acrylic',null,15,true)]);
 const index=new Map(assetRegistry.map(a=>[a.id,a]));
