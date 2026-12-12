@@ -17,15 +17,57 @@ jobs:
           set -eux
           mkdir -p /tmp/reference-fonts
           cd /tmp/reference-fonts
-          curl --retry 2 -fLsS https://raw.githubusercontent.com/google/fonts/main/ofl/labelleaurore/LaBelleAurore.ttf -o script.ttf
-          curl --retry 2 -fLsS https://raw.githubusercontent.com/google/fonts/main/ofl/labelleaurore/OFL.txt -o script-license.txt
-          curl --retry 2 -fLsS https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2 -o dejavu.tar.bz2
-          tar -xjf dejavu.tar.bz2
-          cp dejavu-fonts-ttf-2.37/ttf/DejaVuSerif-Italic.ttf romantic.ttf
-          cp dejavu-fonts-ttf-2.37/ttf/DejaVuSerif-Bold.ttf classic.ttf
-          cp dejavu-fonts-ttf-2.37/LICENSE dejavu-license.txt
-          curl --retry 2 -fLsS https://raw.githubusercontent.com/google/fonts/main/ofl/lato/Lato-Bold.ttf -o rounded.ttf
-          curl --retry 2 -fLsS https://raw.githubusercontent.com/google/fonts/main/ofl/lato/OFL.txt -o lato-license.txt
+          python - <<'PY'
+          import hashlib, urllib.request, json, pathlib, subprocess
+          def get(url):
+              return urllib.request.urlopen(url, timeout=30).read()
+          def match(name, expected, candidates):
+              for url, license_url in candidates:
+                  try:
+                      data=get(url)
+                      digest=hashlib.sha256(data).hexdigest()
+                      print(name,url,digest,flush=True)
+                      if digest == expected:
+                          license_data=get(license_url)
+                          pathlib.Path(name+'.ttf').write_bytes(data)
+                          pathlib.Path(name+'-license.txt').write_bytes(license_data)
+                          return True
+                  except Exception as e:
+                      print(url,str(e),flush=True)
+              return False
+          def history(family, filenames):
+              for filename in filenames:
+                  path='ofl/'+family+'/'+filename
+                  refs=['main','90abd17b4','8ccda7bf7']
+                  try:
+                      refs += [c['sha'] for c in json.loads(get('https://api.github.com/repos/google/fonts/commits?per_page=100&path='+path))]
+                  except Exception as e:
+                      print(e)
+                  for ref in dict.fromkeys(refs):
+                      base='https://raw.githubusercontent.com/google/fonts/'+ref+'/ofl/'+family+'/'
+                      yield base+filename,base+'OFL.txt'
+          ok=match('script','366ab6209c5f16a503dde1ec7d1cc02a67da2d1a37eafe75f5f7eccfb125ecec',history('labelleaurore',['LaBelleAurore.ttf','LaBelleAurore-Regular.ttf']))
+          for package,version,folder,files in [
+              ('fonts-dejavu-core','2.37-8','fonts-dejavu',[('classic','DejaVuSerif-Bold.ttf','aac3f559445d23f0f567a243f91f3f6ad6cb4b5cafa1521a3479fffe0637f0bd')]),
+              ('fonts-dejavu-extra','2.37-8','fonts-dejavu',[('romantic','DejaVuSerif-Italic.ttf','d843bf414381dd64b89e6c7c954075657b74168521f02b30e11d308558eda1d2')]),
+              ('fonts-lato','2.015-1','fonts-lato',[('rounded','Lato-Bold.ttf','bf1b8130069b44b9148eeece35e5423bedac49777ba746615b826b8276574a7b')])]:
+              try:
+                  url=f'https://deb.debian.org/debian/pool/main/f/{folder}/{package}_{version}_all.deb'
+                  pathlib.Path('candidate.deb').write_bytes(get(url))
+                  dest=pathlib.Path(package)
+                  subprocess.run(['dpkg-deb','-x','candidate.deb',str(dest)],check=True)
+                  for name,filename,expected in files:
+                      data=next(dest.rglob(filename)).read_bytes()
+                      digest=hashlib.sha256(data).hexdigest()
+                      print(name,url,digest,flush=True)
+                      if digest!=expected: raise ValueError('checksum mismatch')
+                      pathlib.Path(name+'.ttf').write_bytes(data)
+                      pathlib.Path(name+'-license.txt').write_bytes((dest/'usr/share/doc'/package/'copyright').read_bytes())
+              except Exception as e:
+                  print(package,e,flush=True)
+                  ok=False
+          if not ok: raise SystemExit('No exact licensed match for one or more reference fonts')
+          PY
           sha256sum *.ttf
           sha256sum -c <<'EOF'
           366ab6209c5f16a503dde1ec7d1cc02a67da2d1a37eafe75f5f7eccfb125ecec  script.ttf
