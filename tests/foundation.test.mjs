@@ -80,3 +80,14 @@ test('all ordered motif coordinates match Python V2 reference fingerprint',()=>{
  assert.equal(cases.length,252);assert.equal(count,12282);
  assert.equal(coordinateHash('sha256').update(JSON.stringify(cases)).digest('hex'),'08ba54df65c79938b056a56d4829e045e591266585ea63ad28c2cd5dcfb09c83');
 });
+
+import {createThumbnailCache} from '../src/thumbnail-cache.mjs';
+test('thumbnail loader deduplicates pending requests, evicts and retries failures',async()=>{
+ let loads=0;class FakeImage{set src(url){loads++;queueMicrotask(()=>url==='bad'?this.onerror(Error('bad')):this.onload());}}
+ const c=createThumbnailCache(2,FakeImage);const p=c.load('a');assert.equal(c.load('a'),p);await p;await c.load('b');await c.load('c');assert.equal(c.size,2);await c.load('a');assert.equal(loads,4);await assert.rejects(c.load('bad'));await assert.rejects(c.load('bad'));assert.equal(loads,6);
+});
+test('worker message handler matches synchronous mask geometry and reports invalid input',async()=>{
+ const messages=[];globalThis.self={postMessage:v=>messages.push(v)};
+ try{await import('../src/lettering.worker.mjs');const width=30,height=30,mask=new Uint8Array(width*height);for(let y=5;y<25;y++)for(let x=5;x<25;x++)mask[y*width+x]=1;
+ const data={mask,width,height,diameter:4,gap:1};self.onmessage({data});assert.deepEqual(messages[0].points,sampleMask(mask,width,height,4,1));self.onmessage({data:{...data,width:0}});assert.equal(typeof messages[1].error,'string');}finally{delete globalThis.self;}
+});
