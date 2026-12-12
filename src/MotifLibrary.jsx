@@ -1,10 +1,10 @@
 import React,{useState,useMemo} from 'react';
 import {motifNames,motifMaterials,positions} from './motif-engine.mjs';
-import StickerPreview from './StickerPreview';
+
 export function MotifPreview({settings,tr}){
  const {name,material,color,diameter,gap,opacity=1}=settings;
  const pts=useMemo(()=>positions(name,diameter,gap),[name,diameter,gap]);
- return <div role="img" aria-label={name+' — '+tr('placeholder','ตัวอย่าง')} style={{position:'relative',width:'100%',height:'100%',display:'grid',placeItems:'center',opacity}}><div style={{position:'relative',width:'100%',maxHeight:'100%',aspectRatio:'1',containerType:'size'}}>{pts.map(([x,y],i)=><span key={i} style={{position:'absolute',left:x*100+'%',top:y*100+'%',width:diameter*100+'%',aspectRatio:'1',transform:'translate(-50%,-50%)',borderRadius:'50%',background:'radial-gradient(circle at 30% 25%,white,'+color+' 45%,#777 100%)'}}/>)}</div></div>;
+ return <svg role="img" aria-label={name+' — '+tr('placeholder','ตัวอย่าง')} viewBox="0 0 1 1" preserveAspectRatio="xMidYMid meet" style={{width:'100%',height:'100%',opacity}}>{pts.map(([x,y],i)=><circle key={i} cx={x} cy={y} r={diameter/2} fill={color} stroke="#987456" strokeWidth=".001"/>)}</svg>;
 }
 export default function MotifLibrary({tr,onAdd}){
  const [s,S]=useState({name:'Bow 1',material:'acrylic',color:'#E6B2B6',diameter:.045,gap:.004,opacity:1});const patch=p=>S(v=>({...v,...p}));
