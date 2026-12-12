@@ -1,4 +1,5 @@
 // Design Freeze 5F3-V1 metadata only; no image assets or renderer integration.
+const masterHashes=["6a2c3ec9fe38928388cc81634e7776d05718ff2093c21027537ae76c712843c5","57292a4372c1e26149d4ab37d874783392a2627d2d5d7d89028428cf8bb86417","8de4ba8e1b9da6adc865d326b4d277313b32d1ccd80d27fb0af93708f9cb07db","c15c3908d657c2690e82b9201363dfcda7dd8fd1fbfc9daac53b9cfe9ff10a6d","03dddbeb62eeb66c7c165c80be6e4c23d10f150a185e33da6e613e31fc9f6c42","329db31a454daedb953e56a300976cc649e711a1cc62b81978e4bd9ec8fa2fd5","d806f062d871484d0e2a717af2a8d08fdb785387c6863257d9217652c8b53d2a","31ddb1bcce32c08c4820cf3483cdb68d2cdbb768d2825b7df251a31af2dfd6d2","dfefaee620ab3f65f46a835b631982d748e44dc0a8a4b72118173569996f810d","c02ea4afd09e86e1bb5e2ce263d8339baa50ac72d221209af9e0f22560cdab56","30750ab6b397e88752ee99b8469a90db636abc580fb0ea48f75fb6fea7d16897","4a4ba85d78f5297b19ee26f90de07116cf963d035ed10b331fb7378250a52e58","c569a9ae22a20fc1f2030c70c8a28efa3f393f85902f667677e202b1d70d9351","13801da2f395bb98e042d136e93630120c20a5463a920baf65e974efd98995ec","a5d4676be6ffa3e0599059e90fd0787ba26da14ee4a0cfee29c99b83f1bf07b9","da781d216dada9af5b1834ba38d0c740f5435afc3d735256747f96e41cfcc395","ddd5455118d92f40cb500727bd10a001703b70272c87cd39e695c083c69cc82b","539fb395269589beeac551a01b6b019542abf90015c80f315860a1caf293cef4","828e9f40c526d55e86904708d2bfe654f8fa475d1f5e6f7557f016783eed0167","ddac864d52cc059b9b04894eddb722001d7c178d0d1499ed6b1faee399b87026","d7ff484a73c94d9f4fd7490958a494e17a003aaf0bfeedc98def3f7e287adc7f","3c097126922cdc42c92650ceff2a479889426ce1f9fafb99d6e085a3e66c0142"];
 const rows=[
   [
     "Portrait Polaroid",
@@ -310,7 +311,7 @@ const rows=[
   ]
 ];
 export const frameRegistry=Object.freeze(rows.map(([name,bg,fg,texture,recipeId,size,spacing,placement,motif,width,height,slotCount],i)=>Object.freeze({
- id:'F'+String(i+1).padStart(2,'0'),name,version:i<7?'V4':i<12?'V5':i<18?'V6':'V7',referenceWidth:width,referenceHeight:height,slotCount,designApproval:'approved',assetRights:'unverified',
+ id:'F'+String(i+1).padStart(2,'0'),name,version:i<7?'V4':i<12?'V5':i<18?'V6':'V7',masterSha256:masterHashes[i],referenceWidth:width,referenceHeight:height,slotCount,designApproval:'approved',assetRights:'unverified',
  preset:Object.freeze({schemaVersion:2,designVersion:'5F3-V1',frameId:'F'+String(i+1).padStart(2,'0'),baseColor:'#'+bg,recipeId,pattern:Object.freeze({motif,placement,color:'#'+fg,size,spacing}),texture:Object.freeze({id:texture,strength:.65,scale:1})})
 })));
 export const getFrame=id=>frameRegistry.find(f=>f.id===id);
