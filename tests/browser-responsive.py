@@ -46,6 +46,27 @@ with sync_playwright() as p:
         page.screenshot(path=str(out/f"{w}-preview.png"))
         page.get_by_role("button",name="Close preview").click()
         page.screenshot(path=str(out/f"{w}-editor.png"),full_page=True)
+        for kind,tool in [("text","Text"),("photo","Photo"),("drawing","Drawing"),("link","Link"),("music","Music"),("video","Video"),("motif","Motifs"),("lettering","Lettering")]:
+            page.get_by_role("button",name=tool,exact=True).click()
+            if kind in ("motif","lettering"):
+                page.get_by_role("button",name="Add "+kind,exact=True).click()
+            else:
+                page.get_by_role("button",name="Add to box",exact=True).click()
+            obj=page.locator('.builder-preview [data-object-kind="'+kind+'"]').last
+            expect(obj).to_be_visible()
+            opacity=page.locator(".object-transform input[type=range]").nth(2)
+            opacity.fill("50")
+            expect(obj.locator("[data-object-content]")).to_have_css("opacity","0.5")
+            page.get_by_role("button",name="Preview box").click()
+            expect(page.locator('dialog [data-object-kind="'+kind+'"] [data-object-content]').last).to_have_css("opacity","0.5")
+            page.get_by_role("button",name="Close preview").click()
+            opacity.fill("100")
+            if kind=="photo":
+                before=obj.evaluate("(e)=>e.style.transform")
+                page.get_by_text("Photo inside frame",exact=True).click()
+                page.get_by_role("button",name="Rotate photo",exact=True).click()
+                assert obj.evaluate("(e)=>e.style.transform")==before
+            page.locator(".canvas-actions button").last.click()
         assert not errors,errors
         page.close()
     browser.close()
