@@ -1,7 +1,9 @@
 import React,{useId} from 'react';
 import {normalizeGem,shapes} from './gem-engine.mjs';
+import {MasterGem,masterShapes} from './MasterGem.jsx';
 export function GemArt({gem,label}){
  const {material,shape,color,opacity}=normalizeGem(gem),id=useId().replace(/[^a-zA-Z0-9_-]/g,'_'),url=k=>'url(#'+id+k+')';
+ if(masterShapes[material]===shape)return <MasterGem material={material} color={color} opacity={opacity} label={label}/>;
  return <svg viewBox="0 0 100 100" width="100%" height="100%" role={label?'img':undefined} aria-label={label} aria-hidden={label?undefined:true} style={{display:'block',opacity}}>
  <defs><clipPath id={id+'clip'}><path d={shapes[shape]}/></clipPath>
  <radialGradient id={id+'jelly'} cx=".32" cy=".23" r=".82"><stop stopColor="#fff" stopOpacity=".9"/><stop offset=".38" stopColor={color} stopOpacity=".72"/><stop offset=".82" stopColor={color}/><stop offset="1" stopColor="#B8D8EE" stopOpacity=".8"/></radialGradient>
