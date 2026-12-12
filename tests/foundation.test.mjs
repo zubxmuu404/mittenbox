@@ -8,3 +8,10 @@ test('all builder layouts have correct cell counts and bounded coordinates',()=>
 import {pictureCells,contrastInk} from '../src/window-layout.mjs';
 test('all 84 picture layouts preserve numbering, margins and separated doors',()=>{for(const l of read('layouts/master-layouts.json')){const cells=pictureCells(l.cells);assert.deepEqual(cells.map(c=>c.id),l.cells.map(c=>c.id));for(const [i,c] of cells.entries()){assert.ok(c.x>=.045&&c.y>=.045&&c.x+c.w<=.95501&&c.y+c.h<=.95501);assert.ok(c.w>0&&c.h>0);for(const d of cells.slice(i+1)){assert.ok(c.x+c.w<d.x||d.x+d.w<c.x||c.y+c.h<d.y||d.y+d.h<c.y)}}}});
 test('default ink adapts to light and dark gift colors',()=>{assert.equal(contrastInk('#54372A'),'#FAF7EF');assert.equal(contrastInk('#E0C8AF'),'#54372A')});
+
+import {record,travel} from '../src/editor-history.mjs';
+const fresh=()=>({present:{},past:{},future:{}});
+test('editor undo and redo restore content and positions',()=>{let j=record(fresh(),()=>({1:[{id:'a',position:{x:8}}]}));j=record(j,p=>({...p,1:[{id:'a',position:{x:30}}]}));j=travel(j,1);assert.equal(j.present[1][0].position.x,8);j=travel(j,1,true);assert.equal(j.present[1][0].position.x,30)});
+test('history is isolated between boxes',()=>{let j=record(fresh(),()=>({1:[{id:'a'}],2:[{id:'b'}]}));j=travel(j,1);assert.deepEqual(j.present[1],[]);assert.equal(j.present[2][0].id,'b')});
+test('new edits clear redo and history is bounded',()=>{let j=fresh();for(let i=0;i<70;i++)j=record(j,p=>({...p,1:[i]}));assert.equal(j.past[1].length,60);j=travel(j,1);j=record(j,p=>({...p,1:[99]}));assert.equal(j.future[1].length,0)});
+test('lock, grouping and layer order snapshots survive undo',()=>{let j=record(fresh(),()=>({1:[{id:'a'},{id:'b'}]}));j=record(j,p=>({...p,1:[{id:'b',group:'g'},{id:'a',group:'g',locked:true}]}));j=travel(j,1);assert.deepEqual(j.present[1],[{id:'a'},{id:'b'}]);j=travel(j,1,true);assert.equal(j.present[1][1].locked,true)});
