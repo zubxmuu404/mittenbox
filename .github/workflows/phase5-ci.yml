@@ -37,3 +37,11 @@ jobs:
               finally:
                   browser.close()
           PY
+          python tests/browser-frames.py
+      - name: Collect browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frame-paper-browser-screenshots
+          path: browser-screenshots/
+          if-no-files-found: warn
