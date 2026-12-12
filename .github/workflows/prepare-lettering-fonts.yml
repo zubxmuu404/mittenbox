@@ -16,37 +16,22 @@ jobs:
         run: |
           set -eux
           mkdir -p /tmp/reference-fonts
+          export REFERENCE_ZIP="$GITHUB_WORKSPACE/La_Belle_Aurore.zip"
           cd /tmp/reference-fonts
           python - <<'PY'
           import hashlib, urllib.request, json, pathlib, subprocess
           def get(url):
               return urllib.request.urlopen(url, timeout=30).read()
-          def match(name, expected, candidates):
-              for url, license_url in candidates:
-                  try:
-                      data=get(url)
-                      digest=hashlib.sha256(data).hexdigest()
-                      print(name,url,digest,flush=True)
-                      if digest == expected:
-                          license_data=get(license_url)
-                          pathlib.Path(name+'.ttf').write_bytes(data)
-                          pathlib.Path(name+'-license.txt').write_bytes(license_data)
-                          return True
-                  except Exception as e:
-                      print(url,str(e),flush=True)
-              return False
-          def history(family, filenames):
-              for filename in filenames:
-                  path='ofl/'+family+'/'+filename
-                  refs=['main','90abd17b4','8ccda7bf7']
-                  try:
-                      refs += [c['sha'] for c in json.loads(get('https://api.github.com/repos/google/fonts/commits?per_page=100&path='+path))]
-                  except Exception as e:
-                      print(e)
-                  for ref in dict.fromkeys(refs):
-                      base='https://raw.githubusercontent.com/google/fonts/'+ref+'/ofl/'+family+'/'
-                      yield base+filename,base+'OFL.txt'
-          ok=match('script','366ab6209c5f16a503dde1ec7d1cc02a67da2d1a37eafe75f5f7eccfb125ecec',history('labelleaurore',['LaBelleAurore.ttf','LaBelleAurore-Regular.ttf']))
+          import os, zipfile
+          with zipfile.ZipFile(os.environ['REFERENCE_ZIP']) as z:
+              data=z.read('LaBelleAurore-Regular.ttf')
+              digest=hashlib.sha256(data).hexdigest()
+              print('Uploaded script SHA256:',digest,flush=True)
+              if digest!='366ab6209c5f16a503dde1ec7d1cc02a67da2d1a37eafe75f5f7eccfb125ecec':
+                  raise SystemExit('Uploaded ZIP checksum mismatch')
+              pathlib.Path('script.ttf').write_bytes(data)
+              pathlib.Path('script-license.txt').write_bytes(z.read('OFL.txt'))
+          ok=True
           for package,version,folder,files in [
               ('fonts-dejavu-core','2.37-8','fonts-dejavu',[('classic','DejaVuSerif-Bold.ttf','aac3f559445d23f0f567a243f91f3f6ad6cb4b5cafa1521a3479fffe0637f0bd')]),
               ('fonts-dejavu-extra','2.37-8','fonts-dejavu',[('romantic','DejaVuSerif-Italic.ttf','d843bf414381dd64b89e6c7c954075657b74168521f02b30e11d308558eda1d2')]),
