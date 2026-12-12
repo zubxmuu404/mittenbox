@@ -93,12 +93,20 @@ test('worker message handler matches synchronous mask geometry and reports inval
 });
 
 import {ensureLetteringFont} from '../src/lettering-fonts.mjs';
-test('lettering font loader refuses fallback and uses approved local face descriptors',async()=>{
+test('self-hosted lettering faces use exact descriptors and deduplicate concurrent loads',async()=>{
  const added=[];class Face{constructor(...args){this.args=args}async load(){return this}}
- const doc={fonts:{add:f=>added.push(f),load:async()=>[{}],check:()=>true}};
- await ensureLetteringFont('Romantic Serif','Happy',doc,Face);
- assert.deepEqual(added[0].args,['MittenBox DejaVu Serif','local("DejaVu Serif Italic")',{style:'italic',weight:'400'}]);
- await ensureLetteringFont('Classic Serif','Happy',doc,Face);await ensureLetteringFont('Playful Rounded','Happy',doc,Face);
- assert.equal(added.length,3);
+ const doc={baseURI:'https://example.test/mittenbox/',fonts:{add:f=>added.push(f),load:async()=>added,check:()=>true}};
+ await Promise.all([ensureLetteringFont('Romantic Serif','Happy',doc,Face),ensureLetteringFont('Romantic Serif','Hello',doc,Face)]);
+ assert.deepEqual(added[0].args,['MittenBox DejaVu Serif','url("https://example.test/assets/fonts/romantic.woff2") format("woff2")',{style:'italic',weight:'400'}]);
+ assert.equal(added.length,1);
+ for(const style of ['Classic Serif','Playful Rounded','Elegant Script'])await ensureLetteringFont(style,'Happy',doc,Face);
+ assert.equal(added.length,4);
  doc.fonts.load=async()=>[];await assert.rejects(ensureLetteringFont('Elegant Script','Happy',doc,Face),/unavailable/);
+});
+test('failed font downloads can retry without fallback',async()=>{
+ let attempts=0;const added=[];class Face{async load(){if(++attempts===1)throw Error('network');return this}}
+ const doc={baseURI:'https://example.test/',fonts:{add:f=>added.push(f),load:async()=>added,check:()=>true}};
+ await assert.rejects(ensureLetteringFont('Elegant Script','Hi',doc,Face),/network/);
+ await ensureLetteringFont('Elegant Script','Hi',doc,Face);
+ assert.equal(attempts,2);
 });
