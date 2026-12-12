@@ -184,3 +184,17 @@ test('paper history preserves items and isolates boxes',()=>{
 test('paper rendering blocks unverified texture URLs',()=>{
  assert.deepEqual(paperStyle({color:'#123456',textureId:'fine-paper'}),{backgroundColor:'#123456'});
 });
+
+import {normalizeOpened,readOpened,writeOpened,allOpened,openingDuration} from '../src/opening-state.mjs';
+test('opening progress validates ids and survives reload and reset',()=>{
+ const m=new Map(),storage={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)};
+ assert.deepEqual(normalizeOpened([1,1,3,99,'2'],[1,2,3]),[1,3]);
+ writeOpened(storage,'home',[1,2,3]);assert.equal(allOpened(readOpened(storage,'home',[1,2,3]),[1,2,3]),true);
+ writeOpened(storage,'home',[]);assert.deepEqual(readOpened(storage,'home',[1,2,3]),[]);
+ assert.equal(allOpened([],[]),false);assert.deepEqual(readOpened(storage,'missing',[1]),[]);
+});
+test('opening durations support ribbon, picture and reduced motion',()=>{
+ assert.equal(openingDuration('gift','ribbon',false),850);
+ assert.equal(openingDuration('picture','plain',false),650);
+ assert.equal(openingDuration('gift','plain',true),0);
+});
