@@ -198,3 +198,6 @@ test('opening durations support ribbon, picture and reduced motion',()=>{
  assert.equal(openingDuration('picture','plain',false),650);
  assert.equal(openingDuration('gift','plain',true),0);
 });
+
+import {readFileSync as readHybridFile} from 'node:fs';
+test('Hybrid V2 imports all 22 approved frames without unverified textures',()=>{const frames=JSON.parse(readHybridFile(new URL('../src/hybrid-frame-data.json',import.meta.url),'utf8'));assert.equal(frames.length,22);assert.equal(new Set(frames.map(f=>f.id)).size,22);for(const f of frames){assert.equal(f.approval,'approved');assert.equal(f.texture,null);assert.ok(f.slots.length>0);for(const k of ['base','pattern','material-mask','decorations','recombined'])assert.ok(f.layers[k].startsWith('data:image/png;base64,'));}});
