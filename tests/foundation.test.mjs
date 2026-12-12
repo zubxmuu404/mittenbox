@@ -145,3 +145,9 @@ test('5F scalloped eyelets separate from photo slots and mixed collage geometry'
  assert.equal(getFrozenGeometry('F21').slots.every(s=>s.type==='path'),true);
  assert.equal(getFrozenGeometry('F07').slots.length,3);assert.equal(getFrozenGeometry('F16').slots.length,4);
 });
+
+test('5F frozen accessories preserve source layer order',()=>{
+ assert.deepEqual(['F07','F09','F10','F17','F18'].map(id=>getFrozenGeometry(id).accessories[0].layer),['pattern','behind','behind','front','front']);
+ assert.equal((getFrozenGeometry('F10').accessories[0].svg.match(/<circle /g)||[]).length,14);
+ assert.equal(Object.values(frameRegistry).filter(f=>getFrozenGeometry(f.id).accessories.length).length,5);
+});
