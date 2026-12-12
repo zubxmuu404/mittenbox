@@ -1,6 +1,6 @@
 import React,{useId} from 'react';
 import {frameRegistry,getFrame} from './frame-registry.mjs';
-import {getFrozenGeometry,shapeSVG} from './frozen-frame-geometry.mjs';
+import {getFrozenGeometry} from './frozen-frame-geometry.mjs';
 import {slotImage,setSlotImage} from './frame-shapes.mjs';
 const modes=['plain','repeat','staggered','border','stripes','diagonal','gingham','plaid'];
 const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v:d;
@@ -10,7 +10,7 @@ export function patternSettings(f){
  const [mode,motif,size,spacing]=recipes[f.recipeId]??['repeat','star',8,25],p=f.pattern??{};
  return {placement:modes.includes(p.placement)?p.placement:mode,motif:['star','heart','dot'].includes(p.motif)?p.motif:motif,size:bounded(p.size,size,2,30),spacing:bounded(p.spacing,spacing,8,65),color:hex(p.color,'#987456')};
 }
-function Shape({s,fill}){return <g dangerouslySetInnerHTML={{__html:shapeSVG(s,fill)}}/>}
+function Shape({s,fill}){if(s.type==='rect')return <rect x={s.x} y={s.y} width={s.w} height={s.h} rx={s.r} fill={fill}/>;if(s.type==='ellipse')return <ellipse cx={s.x} cy={s.y} rx={s.rx} ry={s.ry} fill={fill}/>;if(s.type==='polygon')return <polygon points={s.points.map(p=>p.join(',')).join(' ')} fill={fill}/>;return <path d={s.d} fill={fill}/>}
 function Motif({p,x,y}){return <g transform={'translate('+x+' '+y+') scale('+p.size/10+')'} fill={p.color}>{p.motif==='dot'?<circle r="3"/>:p.motif==='heart'?<path d="M0 -2C-8 -9 -10 2 0 7C10 2 8 -9 0 -2Z"/>:<path d="M0 -5L1.5 -1.5L5 -1.5L2.3 1L3 5L0 2.8L-3 5L-2.3 1L-5 -1.5L-1.5 -1.5Z"/>}</g>}
 export function FrozenFrame({item,preview=false}){
  const id=useId().replace(/[^a-zA-Z0-9_-]/g,'')+'f',f=item.frame,g=getFrozenGeometry(f.frameId);if(!g)return null;
