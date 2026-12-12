@@ -1,0 +1,2 @@
+export const presets={photo:['none','polaroid','landscape','rectangle','lace','bow','photobooth','heart','heartfour','cherry','keychain','strip','circle','oval'],text:['none','torn','lace','washi','ribbon'],music:['none','retro','record','ticket','cassette','album']};
+export const fonts=['inherit','Caveat, Mali, cursive','Mali, cursive','La Belle Aurore, cursive','Georgia, serif','IBM Plex Sans, IBM Plex Sans Thai, sans-serif'];
