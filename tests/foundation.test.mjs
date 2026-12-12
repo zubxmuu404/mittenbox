@@ -162,3 +162,25 @@ test('5F texture tiles repeat both axes',()=>{
  assert.deepEqual([...tileTexture(Uint8Array.of(1,2,3,4),2,2,3,3)],[1,2,1,3,4,3,1,2,1]);
  assert.throws(()=>tileTexture(Uint8Array.of(1),2,2,3,3),RangeError);
 });
+
+import {normalizePaper,normalizeBox,patchPaper,paperStyle} from '../src/paper-settings.mjs';
+import {record as paperRecord,travel as paperTravel} from '../src/editor-history.mjs';
+test('paper migration preserves legacy items and defaults',()=>{
+ const items=[{id:'legacy',kind:'photo',frame:{type:'polaroid'}}];
+ assert.equal(normalizeBox(items).items,items);
+ assert.equal(normalizeBox(items).paper.color,'#FAF7EF');
+ assert.equal(normalizePaper({ratio:'bad',color:'bad',strength:9}).strength,1);
+});
+test('paper history preserves items and isolates boxes',()=>{
+ const items=[{id:'a'}],j={present:{1:items,2:[{id:'b'}]},past:{},future:{}};
+ const changed=paperRecord(j,old=>({...old,1:patchPaper(old[1],{color:'#123456',ratio:'1:1'})}));
+ assert.equal(normalizeBox(changed.present[1]).items,items);
+ assert.equal(normalizeBox(changed.present[1]).paper.color,'#123456');
+ assert.equal(changed.present[2],j.present[2]);
+ const undone=paperTravel(changed,1);
+ assert.equal(normalizeBox(undone.present[1]).paper.color,'#FAF7EF');
+ assert.equal(normalizeBox(paperTravel(undone,1,true).present[1]).paper.ratio,'1:1');
+});
+test('paper rendering blocks unverified texture URLs',()=>{
+ assert.deepEqual(paperStyle({color:'#123456',textureId:'fine-paper'}),{backgroundColor:'#123456'});
+});
