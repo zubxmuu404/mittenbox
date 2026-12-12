@@ -14,18 +14,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Acquire upstream reference candidates
         run: |
-          set -eu
+          set -eux
           mkdir -p /tmp/reference-fonts
           cd /tmp/reference-fonts
-          curl -fLsS https://raw.githubusercontent.com/google/fonts/main/ofl/labelleaurore/LaBelleAurore-Regular.ttf -o script.ttf
-          curl -fLsS https://raw.githubusercontent.com/google/fonts/main/ofl/labelleaurore/OFL.txt -o script-license.txt
-          curl -fLsS https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2 -o dejavu.tar.bz2
+          curl --retry 2 -fLsS https://raw.githubusercontent.com/google/fonts/main/ofl/labelleaurore/LaBelleAurore.ttf -o script.ttf
+          curl --retry 2 -fLsS https://raw.githubusercontent.com/google/fonts/main/ofl/labelleaurore/OFL.txt -o script-license.txt
+          curl --retry 2 -fLsS https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2 -o dejavu.tar.bz2
           tar -xjf dejavu.tar.bz2
           cp dejavu-fonts-ttf-2.37/ttf/DejaVuSerif-Italic.ttf romantic.ttf
           cp dejavu-fonts-ttf-2.37/ttf/DejaVuSerif-Bold.ttf classic.ttf
           cp dejavu-fonts-ttf-2.37/LICENSE dejavu-license.txt
-          curl -fLsS https://raw.githubusercontent.com/google/fonts/main/ofl/lato/Lato-Bold.ttf -o rounded.ttf
-          curl -fLsS https://raw.githubusercontent.com/google/fonts/main/ofl/lato/OFL.txt -o lato-license.txt
+          curl --retry 2 -fLsS https://raw.githubusercontent.com/google/fonts/main/ofl/lato/Lato-Bold.ttf -o rounded.ttf
+          curl --retry 2 -fLsS https://raw.githubusercontent.com/google/fonts/main/ofl/lato/OFL.txt -o lato-license.txt
           sha256sum *.ttf
           sha256sum -c <<'EOF'
           366ab6209c5f16a503dde1ec7d1cc02a67da2d1a37eafe75f5f7eccfb125ecec  script.ttf
