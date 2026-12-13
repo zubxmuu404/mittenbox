@@ -49,3 +49,17 @@
 .photo-frame-options button[aria-pressed=true]{border-color:#54372A}
 .frame-color-row{display:grid;grid-template-columns:1fr minmax(6rem,1fr);gap:8px;align-items:end}
 .frame-color-row input{width:100%}
+
+.scrapbook-grid .builder-controls>.compact-identity{border-bottom:1px dotted #B99A7B;margin-bottom:8px}
+.scrapbook-grid .builder-controls>.compact-identity label{margin:8px 0}
+.object-handle-rotate{transform:translate(-50%,-50%)}
+.object-handle-rotate.rotate-top{top:-20px}
+.object-handle-rotate.rotate-bottom{top:calc(100% + 20px)}
+.object-handle-rotate.rotate-right{left:calc(100% + 20px);top:50%}
+.object-handle-rotate.rotate-left{left:-20px;top:50%}
+.object-handle-rotate.rotate-inside{transform:translate(-50%,12px)}
+
+@media(min-width:900px) and (orientation:landscape),(min-width:1101px){
+ .editing-grid .editable-paper{width:min(92%,max(290px,calc((100dvh - 215px) * var(--paper-aspect))));margin-inline:auto}
+ .scrapbook-grid>.style-overview{max-width:min(94%,max(460px,var(--preview-min),calc((100dvh - 205px) * var(--calendar-aspect))));justify-self:center}
+}

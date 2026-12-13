@@ -3,6 +3,7 @@ import {frameRegistry,getFrame} from './frame-registry.mjs';
 import {getFrozenGeometry} from './frozen-frame-geometry.mjs';
 import {slotImage,setSlotImage} from './frame-shapes.mjs';
 import hybrid from './hybrid-frame-data.json';
+import {openingAlpha} from './frame-opening.mjs';
 const original=id=>hybrid.find(v=>'F'+String(v.id).padStart(2,'0')===id);
 const preset=v=>{const a=original(v.id);return {...v.preset,baseColor:a.bg,pattern:{...v.preset.pattern,color:a.fg,placement:'original',size:a.size??8,spacing:a.gap??28}}};
 const modes=['original','plain','repeat','staggered','border','stripes','diagonal','gingham','plaid'];
@@ -18,6 +19,43 @@ function Motif({p,x,y}){return <g transform={'translate('+x+' '+y+') scale('+p.s
 const images=new Map();
 function load(src){if(!images.has(src)){const p=new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=src});images.set(src,p);if(images.size>120)images.delete(images.keys().next().value)}return images.get(src)}
 const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const openings = new Map();
+function photoOpenings(artwork, material) {
+ if (!openings.has(artwork.id)) {
+   const {width,height,slots}=artwork;
+   const ctx=canvas(width,height).getContext('2d');
+   ctx.drawImage(material,0,0);
+   const pixels=ctx.getImageData(0,0,width,height).data;
+   openings.set(artwork.id,slots.map(([x,y,w,h])=>{
+     const mask=canvas(w,h);
+     const context=mask.getContext('2d');
+     const image=context.createImageData(w,h);
+     const alpha=openingAlpha(pixels,width,x,y,w,h);
+     for(let i=0;i<alpha.length;i++)image.data[i*4+3]=alpha[i];
+     context.putImageData(image,0,0);
+     return mask;
+   }));
+ }
+ return openings.get(artwork.id);
+}
+async function drawPhotos(ctx, item, artwork, material) {
+ const sources=artwork.slots.map((_,index)=>slotImage(item,index));
+ if(!sources.some(Boolean))return;
+ const masks=photoOpenings(artwork,material);
+ const photos=await Promise.all(sources.map(src=>src?load(src).catch(()=>null):null));
+ for(const [i,photo] of photos.entries()) {
+   if(!photo)continue;
+   const [x,y,w,h]=artwork.slots[i];
+   const crop=item.crops?.[i]??{};
+   const scale=Math.max(w/photo.width,h/photo.height)*bounded(crop.z,1,1,3);
+   const sw=photo.width*scale,sh=photo.height*scale;
+   const clipped=canvas(w,h),draw=clipped.getContext('2d');
+   draw.drawImage(photo,-(sw-w)*bounded(crop.x,50,0,100)/100,-(sh-h)*bounded(crop.y,50,0,100)/100,sw,sh);
+   draw.globalCompositeOperation='destination-in';
+   draw.drawImage(masks[i],0,0);
+   ctx.drawImage(clipped,x,y);
+ }
+}
 export function FrozenFrame({item,preview=false}){
  const ref=useRef(null),f=item.frame,a=original(f.frameId),p=patternSettings(f);
  useEffect(()=>{if(!a||preview)return;let cancelled=false;async function render(){
@@ -29,7 +67,7 @@ export function FrozenFrame({item,preview=false}){
  if(p.placement==='original'){const q=canvas(w,h),z=q.getContext('2d');z.drawImage(pat,0,0);if(fg.toLowerCase()!==a.fg.toLowerCase()){z.globalCompositeOperation='source-in';z.fillStyle=fg;z.fillRect(0,0,w,h)}g.drawImage(q,0,0)}
  else if(p.placement!=='plain'){const step=p.spacing*3,size=p.size*3;g.fillStyle=fg;for(let y=step/2;y<h;y+=step)for(let x=step/2;x<w;x+=step){g.beginPath();if(['stripes','gingham','plaid','diagonal'].includes(p.placement)){g.globalAlpha=p.placement==='stripes'?1:.48;if(y===step/2)g.fillRect(x-size/2,0,size,h);if(p.placement!=='stripes'&&x===step/2)g.fillRect(0,y-size/2,w,size);g.globalAlpha=1;continue}if(p.motif==='dot')g.arc(x,y,size/2,0,Math.PI*2);else if(p.motif==='heart'){g.moveTo(x,y+size/2);g.bezierCurveTo(x-size,y-size/4,x-size/3,y-size,x,y-size/4);g.bezierCurveTo(x+size/3,y-size,x+size,y-size/4,x,y+size/2)}else{for(let j=0;j<10;j++){const t=j*Math.PI/5-Math.PI/2,r=size/2*(j%2?.45:1);g.lineTo(x+Math.cos(t)*r,y+Math.sin(t)*r)}g.closePath()}g.fill()}}
  const m=canvas(w,h),q=m.getContext('2d');q.drawImage(mask,0,0);const md=q.getImageData(0,0,w,h);for(let i=0;i<md.data.length;i+=4)md.data[i+3]=md.data[i];q.putImageData(md,0,0);g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);g.globalCompositeOperation=[17,18].includes(a.id)?'source-over':'destination-over';g.drawImage(deco,0,0)}
- await Promise.all(a.slots.map(async ([x,y,b,k],i)=>{const src=slotImage(item,i);if(!src)return;const im=await load(src),crop=item.crops?.[i]??{},scale=Math.max(b/im.width,k/im.height)*bounded(crop.z,1,1,3),ww=im.width*scale,hh=im.height*scale;return {im,x,y,b,k,ww,hh,crop}})).then(rows=>{for(const row of rows){if(!row)continue;const {im,x,y,b,k,ww,hh,crop}=row;o.save();o.beginPath();o.rect(x,y,b,k);o.clip();o.drawImage(im,x-(ww-b)*bounded(crop.x,50,0,100)/100,y-(hh-k)*bounded(crop.y,50,0,100)/100,ww,hh);o.restore()}});
+ await drawPhotos(o,item,a,mask);
  o.drawImage(c,0,0);if(!cancelled&&ref.current){ref.current.width=w;ref.current.height=h;ref.current.getContext('2d').drawImage(out,0,0)}
  }render().catch(()=>{if(!cancelled&&ref.current)ref.current.getContext('2d').clearRect(0,0,ref.current.width,ref.current.height)});return()=>{cancelled=true}},[item,preview,a]);
  if(!a)return null;if(preview)return <img src={a.layers.recombined} alt={a.name} draggable={false} style={{width:'100%',height:'100%',objectFit:'contain'}}/>;
