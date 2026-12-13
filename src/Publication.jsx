@@ -43,9 +43,12 @@ export function RecipientCalendar({publication}) {
   const [rw,rh] = ratio.split(':').map(Number);
   const width = picture ? Math.max(1,picture.w/picture.h/(rw/rh))*picture.zoom : 1;
   const height = picture ? Math.max(1,(rw/rh)/(picture.w/picture.h))*picture.zoom : 1;
-  return <section>
-    <h1>{name}</h1>
-    <p>{tr('To','ถึง')} {to} · {tr('From','จาก')} {from}</p>
+  return <section className="recipient-calendar">
+    <div className="recipient-gift-label">
+      <h1>{name}</h1>
+      <p><span>{tr('To','ถึง')} <b>{to}</b></span><span>{tr('From','จาก')} <b>{from}</b></span></p>
+    </div>
+    <img className="recipient-gift-divider" src={import.meta.env.BASE_URL+'assets/illustrations/heart-divider.svg'} alt=""/>
     <div className="calendar-scroll"><div className={'calendar builder-calendar '+(type==='picture'?'picture-calendar':'')}
       style={{aspectRatio:ratio.replace(':','/'),'--calendar-min-width':layout.minCanvasWidth+'px',backgroundColor:style.background}}>
       {type==='picture' && <img className="builder-picture" alt="" src={picture.url}

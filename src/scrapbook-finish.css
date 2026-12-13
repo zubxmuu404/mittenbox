@@ -1,0 +1,95 @@
+/* Keep decorative layers away from the interactive calendar and its focus ring. */
+.hero .demo-paper {
+  position:relative;
+  isolation:isolate;
+  margin:14px 8px 10px;
+  padding:clamp(10px,2vw,22px);
+  background:#f4e6da;
+  border:1px solid #d8bba8;
+  border-radius:3px;
+  box-shadow:0 3px 10px #54372a18;
+}
+.demo-paper::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:6px -6px -7px;
+  background:#efddce;
+  border:1px solid #dabba5;
+  border-radius:3px;
+  transform:rotate(-1.8deg);
+  pointer-events:none;
+}
+.demo-paper .hint { margin:0 14px 9px 0; font-size:clamp(1.1rem,2vw,1.48rem); }
+.demo-paper-tape,.demo-paper-star { position:absolute; z-index:1; pointer-events:none; }
+.demo-paper-tape {
+  width:62px;
+  height:19px;
+  top:-9px;
+  left:14px;
+  background:#d7b49dbf;
+  clip-path:polygon(2% 0,100% 0,95% 24%,100% 48%,96% 69%,100% 100%,0 100%,4% 74%,0 51%,4% 25%);
+  transform:rotate(-9deg);
+}
+.demo-paper-star { top:4px; right:10px; font:1.45rem Georgia,serif; color:#795744; }
+.scrapbook-examples { margin-top:clamp(28px,5vw,58px); padding-top:10px; border-top:1px dashed #c6a88e; }
+.scrapbook-examples h2 { margin:6px 0 14px; }
+.scrapbook-examples ul {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(6px,1.7vw,16px);
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.scrapbook-examples li {
+  text-align:center;
+  padding:8px 4px;
+  border-bottom:1px solid #dcc6b3;
+  background:#f2e7da88;
+  font-size:clamp(.75rem,1.8vw,.95rem);
+  overflow-wrap:anywhere;
+}
+.example-art { height:76px; display:grid; place-items:center; margin-bottom:4px; }
+.example-photo { max-width:90%; height:66px; object-fit:contain; }
+.example-note {
+  background:#fff6df;
+  padding:8px 5px;
+  border:1px solid #d0af8e;
+  transform:rotate(-5deg);
+  font-size:clamp(.82rem,2vw,1.25rem);
+}
+.example-song { width:min(94%,140px); height:44px; container-type:inline-size; }
+.example-song .music-play-preview { display:none; }
+.recipient-calendar .recipient-gift-label {
+  display:inline-block;
+  position:relative;
+  max-width:100%;
+  padding:8px 15px 10px;
+  background:#f3e4d6;
+  border:1px solid #cfb29b;
+  border-radius:3px;
+  box-shadow:2px 3px 0 #e8d5c3;
+}
+.recipient-gift-label h1 {
+  font-size:clamp(1.8rem,5vw,2.9rem);
+  line-height:1.15;
+  margin:0 0 4px;
+  overflow-wrap:anywhere;
+}
+.recipient-gift-label p { display:flex; flex-wrap:wrap; gap:3px 14px; margin:0; overflow-wrap:anywhere; }
+.recipient-gift-label p span { min-width:0; }
+.recipient-gift-label b { font-weight:600; }
+.recipient-gift-divider { display:block; width:54px; height:17px; object-fit:contain; margin:6px 13px 4px; }
+.scrapbook-grid .content-editor>.editor-tools button[aria-pressed=true],
+.scrapbook-grid .pattern-grid button[aria-pressed=true] {
+  background-color:#eddece;
+  border-radius:3px;
+}
+.scrapbook-grid .content-editor>.editor-tools,.scrapbook-grid .preview-toolbar {
+  border-bottom:1px solid #dbc3ad;
+}
+.scrapbook-grid.style-grid legend,.scrapbook-grid .preview-toolbar .box-navigation strong {
+  color:#5b3c2d;
+  font-weight:600;
+}
