@@ -65,6 +65,15 @@ export function PublishControls({lang, calendar, owner, active}) {
     }
   }
 
+  async function shareRecipient() {
+    const url=publicationLink('view',result.view);
+    try {
+      if(navigator.share){await navigator.share({title:calendar().name,url});return;}
+    } catch(error) {if(error.name==='AbortError')return;}
+    try {await navigator.clipboard.writeText(url);setCopyStatus(tr('Link copied.','คัดลอกลิงก์แล้ว'));}
+    catch {setCopyStatus(tr('Copy the recipient link from the field below.','คัดลอกลิงก์ผู้รับจากช่องด้านล่าง'));}
+  }
+
   if (available === null) return <p role="status">{tr('Checking publishing…','กำลังตรวจสอบการเผยแพร่…')}</p>;
   if (!available) return <p role="status">{publicationError(lang)}</p>;
   return <section className="publication-controls" aria-label={tr('Publish calendar','เผยแพร่ปฏิทิน')}>
@@ -74,6 +83,7 @@ export function PublishControls({lang, calendar, owner, active}) {
     {status && <p role="status">{status==='saving'?tr('Saving…','กำลังบันทึก…'):
       status==='saved'?tr('Calendar saved.','บันทึกปฏิทินแล้ว'):status}</p>}
     {result && <>
+      <button type="button" className="primary" onClick={shareRecipient}>{tr('Share with recipient','ส่งให้ผู้รับ')}</button>
       <p>{tr('Links are valid until','ลิงก์ใช้ได้ถึง')} {new Date(result.expiresAt).toLocaleString(lang==='th'?'th-TH':'en')}</p>
       {[['view',tr('Recipient link','ลิงก์สำหรับผู้รับ')],['edit',tr('Private edit link','ลิงก์แก้ไขส่วนตัว')]].map(([role,label]) =>
         <label key={role}>{label}
