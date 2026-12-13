@@ -21,19 +21,21 @@ export function Ambient({kind,enabled=true}) {
       motion.removeEventListener('change',update);
     };
   },[]);
-  const marks={snow:'❄',petals:'❀',hearts:'♡',sparkles:'✧'};
+  const marks={confetti:'▰',snow:'❄',petals:'❀',hearts:'♡',sparkles:'✧'};
   if(!active||!enabled||!marks[kind])return null;
   return <div aria-hidden="true" className={'cozy-ambient cozy-'+kind}>
     {Array.from({length:24},(_,i)=>{
-      const column=i%4,row=Math.floor(i/4);
+      const duration=11+(i*5%9);
+      const dot=kind==='snow'&&i%3!==0;
+      const color=kind==='confetti'?['#bb4782','#389382','#dc8634','#8365ad'][i%4]:undefined;
       return <span key={i} style={{
-        left:(7+column*27+(i*7%9))+'%',
-        top:(5+row*16+(i*3%6))+'%',
-        '--delay':-(i*7%19)+'s',
-        '--duration':(12+i%9)+'s',
-        '--size':(19+i%5*4)+'px',
+        color,left:(2+i*37%94)+'%',
+        '--delay':-(i*13%24)*duration/24+'s',
+        '--duration':duration+'s',
+        '--pulse':(2+i%5*.45)+'s',
+        '--size':(dot?10+i%5*3:20+i%5*4)+'px',
         '--drift':(i%2===0?1:-1)*(10+i%6*3)+'px'
-      }}>{marks[kind]}</span>;
+      }}>{dot?'●':marks[kind]}</span>;
     })}
   </div>;
 }

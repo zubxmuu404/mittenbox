@@ -11,16 +11,15 @@ export function RecipientCalendar({publication,preview=false}) {
   const {id,calendar} = publication;
   const {name,to,from,lang,ratio,design,layout,boxes} = calendar;
   const {type,style,doors,picture} = design;
-  const openingMode=design.opening??'envelope';
+
   const tr = (en,th) => text(lang,en,th);
   const ids = layout.cells.map(cell => cell.id);
   const key = 'mittenbox-opened-'+id;
   const envelopeKey='mittenbox-envelope-'+id;
   const [unsealed,setUnsealed] = useState(() => {
-    if(openingMode==='none')return true;
+
     try {return !preview && localStorage.getItem(envelopeKey)==='1';} catch {return false;}
   });
-  const [celebrate,setCelebrate]=useState(false);
   const [unsealing,setUnsealing] = useState(false);
   const envelopeTimer=useRef(null);
   const heading=useRef(null);
@@ -60,7 +59,6 @@ export function RecipientCalendar({publication,preview=false}) {
     if(skip)clearTimeout(envelopeTimer.current);
     const finish=()=>{
       if(!preview)try {localStorage.setItem(envelopeKey,'1');} catch {}
-      setCelebrate(!skip&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
       setUnsealed(true);
       setUnsealing(false);
       requestAnimationFrame(()=>heading.current?.focus());
@@ -68,19 +66,17 @@ export function RecipientCalendar({publication,preview=false}) {
     if(skip||matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
     cozySound('unseal');
     setUnsealing(true);
-    envelopeTimer.current=setTimeout(finish,openingMode==='fade'?320:620);
+    envelopeTimer.current=setTimeout(finish,1650);
   }
   if(!unsealed)return <section className="recipient-envelope">
-    <button type="button" className={`cozy-opening-${openingMode} ${unsealing?'is-unsealing':''}`} onClick={()=>unseal()} aria-disabled={unsealing}>
-      {openingMode==='envelope'?<span className="envelope-art" aria-hidden="true"><i/><b>♡</b></span>:
-      <img className="cozy-stage-mark" width="128" height="128" alt="" src={import.meta.env.BASE_URL+'assets/illustrations/'+(openingMode==='ribbon'?'ribbon':'gift')+'.svg'}/>}
-      <span>{openingMode==='envelope'?tr('Open letter','เปิดจดหมาย'):tr('Open gift','เปิดของขวัญ')}</span>
+    <button type="button" className={`mail-button ${unsealing?'is-unsealing':''}`} onClick={()=>unseal()} aria-disabled={unsealing}>
+      <span className="mail-photo" aria-hidden="true"><i/><b/><em/></span>
+      <span>{tr('Open letter','เปิดจดหมาย')}</span>
     </button>
     <button type="button" onClick={()=>unseal(true)}>{tr('Skip animation','ข้ามแอนิเมชัน')}</button>
   </section>;
   return <section className="recipient-calendar recipient-arrival">
-    <Ambient kind={design.giftAmbient} enabled={!popup}/>
-    {celebrate&&<span className="cozy-celebration" aria-hidden="true" onAnimationEnd={()=>setCelebrate(false)}>✧　♡　✧</span>}
+    <Ambient kind={design.giftAmbient} enabled={popup===null}/>
     <div className="recipient-gift-label">
       <h1 tabIndex={-1} ref={heading}>{name}</h1>
       <p><span>{tr('To','ถึง')} <b>{to}</b></span></p>
@@ -117,7 +113,7 @@ export function RecipientCalendar({publication,preview=false}) {
       <p>{tr('From','จาก')} <b>{from}</b></p>
       {typeof design.message==='string'&&design.message.trim()&&<p className="recipient-message">{design.message.slice(0,500)}</p>}
     </footer>
-    {openingMode!=='none'&&<button type="button" className="envelope-replay" disabled={opening!==null} onClick={()=>{setUnsealed(false);requestAnimationFrame(()=>document.querySelector('.recipient-envelope button')?.focus())}}>
+    {<button type="button" className="envelope-replay" disabled={opening!==null} onClick={()=>{setUnsealed(false);requestAnimationFrame(()=>document.querySelector('.recipient-envelope button')?.focus())}}>
       {tr('See envelope again','ดูซองจดหมายอีกครั้ง')}
     </button>}
     {allOpened(opened,ids) && <button type="button" onClick={() => setOpened([])}>

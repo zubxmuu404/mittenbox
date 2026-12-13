@@ -5,15 +5,6 @@ import {MusicCard} from './MusicCard';
 
 const artwork = name => import.meta.env.BASE_URL + 'assets/illustrations/' + name + '.svg';
 
-export function DemoPaper({hint,children}) {
-  return <div className="demo-paper">
-    <span className="demo-paper-tape" aria-hidden="true"/>
-    <span className="demo-paper-star" aria-hidden="true">✧</span>
-    <p className="hand hint">{hint}</p>
-    {children}
-  </div>;
-}
-
 export function ScrapbookExamples({lang,onTemplate}) {
   const tr = (en,th) => lang === 'th' ? th : en;
   const [selected,select]=useState('everyday');

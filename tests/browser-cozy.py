@@ -1,3 +1,4 @@
+import re
 from os import environ
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
@@ -26,6 +27,10 @@ with sync_playwright() as runner:
         expect(particles).to_have_count(20 if width==390 else 24)
         coords=particles.evaluate_all("(nodes)=>nodes.map(node=>parseFloat(node.style.left))")
         assert min(coords)<20 and max(coords)>80
+        for theme in ["birthday","everyday","midnight","spring","christmas"]:
+            page.get_by_label("Website theme").select_option(theme)
+            expect(particles.first).to_have_css("animation-name",re.compile("cozy-fall"))
+        assert {"●","❄"} == set(particles.all_text_contents())
         page.emulate_media(reduced_motion="reduce")
         expect(page.locator(".cozy-ambient")).to_have_count(0)
         page.get_by_text("Atmosphere",exact=True).click()
@@ -45,9 +50,9 @@ with sync_playwright() as runner:
         expect(page.locator(".cozy-ambient")).to_have_count(0)
         page.get_by_role("button",name="Next: Publishing").click()
         page.get_by_text("Gift opening options",exact=True).click()
-        page.get_by_label("Opening animation").select_option("ribbon")
+        expect(page.get_by_label("Opening animation")).to_have_count(0)
         page.get_by_role("button",name="Preview as recipient").click()
-        expect(page.get_by_role("button",name="Open gift")).to_be_visible()
+        expect(page.get_by_role("button",name="Open letter")).to_be_visible()
         page.screenshot(path=str(out/f"recipient-{width}.png"))
         page.get_by_role("button",name="Skip animation").click()
         expect(page.locator(".recipient-draft-preview .recipient-calendar")).to_be_visible()

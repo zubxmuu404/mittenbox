@@ -4,7 +4,7 @@ export const themes = [
   ['valentine','Sweet Valentine','วาเลนไทน์','hearts'],
   ['spring','Blooming Spring','ดอกไม้ผลิบาน','petals'],
   ['midnight','Dreamy Midnight','คืนดาวเต็มฟ้า','sparkles'],
-  ['birthday','Birthday Party','วันเกิด','none']
+  ['birthday','Birthday Party','วันเกิด','confetti']
 ];
 export const effects = [['none','None','ไม่มี'],['snow','Snowfall','หิมะ'],['petals','Falling petals','กลีบดอกไม้'],['hearts','Floating hearts','หัวใจ'],['sparkles','Soft sparkles','ประกายดาว']];
 export const openings = [['envelope','Open envelope','เปิดซอง'],['ribbon','Untie ribbon','แกะริบบิ้น'],['box','Open gift box','เปิดกล่องของขวัญ'],['fade','Soft fade','ค่อย ๆ ปรากฏ'],['none','No animation','ไม่มีแอนิเมชัน']];
