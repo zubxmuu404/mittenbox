@@ -57,3 +57,9 @@
 - `src/scrapbook-finish.css` removes both recipient text frames while keeping line placement. `src/Cozy.jsx` and `src/cozy.css` strengthen seasonal colors and distribute larger particles while retaining reduced-motion behavior. `src/CalendarBuilder.jsx` hides the 15-size guide and retains Main/Alternate.
 - [CI](https://github.com/zubxmuu404/mittenbox/actions/runs/49073755127) passed unit tests, build and all five browser suites. Inspected actual [Desktop and Mobile images](https://github.com/zubxmuu404/mittenbox/actions/runs/49073755127/artifacts/16659421228) from that run. The static screenshots use reduced motion; CI checks particle coverage with motion enabled.
 - No code changes during verification. No production, main, database or cost changes. Next action: owner review on physical mobile.
+
+## 2026-12-13 · Eight feedback refinements
+- Staging implementation a65078b6aa4e3a094fdb584182c8aea5803b14e3 live on Render dep-dcf53cnf3r2c73fop1e0. Verified changed live JS/CSS and byte-identical supplied envelope JPEG. No production changes.
+- src/Cozy.jsx, cozy.css, cozy-settings.mjs: all six falling themes including snow dots/flakes. main.jsx, ScrapbookExamples.jsx, scrapbook-finish.css: bare demo, idle hint, number clarity, loading and compact player. CalendarBuilder.jsx: layer thumbnails/locks and no opening selector. Publication.jsx and letter.jpg: single envelope, replay, skip, remembered state. Legacy opening choices display the envelope.
+- npm test 75 passed, build passed, five Chromium suites passed, updated tests/browser-cozy.py and tests/browser-publishing.py. CI 49084998557 succeeded. Reviewed desktop/mobile screens and sampled mid-open frame. Tested layer lock/unlock at 390 and 1280.
+- Next: owner test iOS Safari and LINE animation, layer interactions and music. Actual device behavior and Adobe Stock license scope not independently verified.
