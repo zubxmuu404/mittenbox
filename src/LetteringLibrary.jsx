@@ -77,8 +77,8 @@ export default function LetteringLibrary({tr, onAdd}) {
     </div>
     <LetteringControls settings={settings} patch={patch} tr={tr}/>
     <div style={{height: 120}}><LetteringPreview settings={settings} tr={tr}/></div>
-    <button disabled={!validText(settings.text)} onClick={() => onAdd(settings)}>
-      {tr('Add lettering', 'เพิ่มตัวอักษร')}
-    </button>
+    <div className="add-actions"><button className="add-action" disabled={!validText(settings.text)} onClick={() => onAdd(settings)}>
+      <span aria-hidden="true">＋</span>{tr('Add lettering', 'เพิ่มตัวอักษร')}
+    </button></div>
   </section>;
 }

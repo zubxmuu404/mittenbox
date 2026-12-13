@@ -49,6 +49,12 @@ with sync_playwright() as p:
             }""")
             assert abs(a - b) < 2 and abs(a - 12) < 2, (a,b)
 
+        add=page.get_by_role("button",name="Add sticker",exact=True)
+        expect(add).to_have_css("background-color","rgb(52, 92, 72)")
+        assert add.bounding_box()["height"] >= 48
+        page.locator(".active-library").first.evaluate("el=>el.scrollIntoView()")
+        expect(add).to_be_in_viewport(ratio=0.95)
+        page.screenshot(path=str(out/f"{w}-add.png"))
         page.get_by_role("button",name="Add sticker").click()
         expect(page.locator(".active-library")).to_have_count(0)
         page.locator(".object-opacity summary").click()

@@ -56,6 +56,6 @@ export default function MotifLibrary({tr, onAdd}) {
     </select>
     <div style={{width: 180, height: 180, margin: 'auto'}}><MotifPreview settings={settings} tr={tr}/></div>
     <MotifControls settings={settings} patch={patch} tr={tr}/>
-    <button onClick={() => onAdd(settings)}>{tr('Add motif', 'เพิ่มลวดลาย')}</button>
+    <div className="add-actions"><button className="add-action" onClick={() => onAdd(settings)}><span aria-hidden="true">＋</span>{tr('Add motif', 'เพิ่มลวดลาย')}</button></div>
   </section>;
 }
