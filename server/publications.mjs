@@ -1,3 +1,4 @@
+import {validRelease,effects,openings} from '../src/cozy-settings.mjs';
 import {Buffer} from 'node:buffer';
 import {createHash, randomBytes, randomUUID} from 'node:crypto';
 import {mkdir, readFile, readdir, rename, writeFile} from 'node:fs/promises';
@@ -89,6 +90,9 @@ function calendar(value) {
   check(record(design) && ['gift','picture'].includes(design.type) && record(design.style) &&
     record(design.overrides) && record(design.doors) && Number.isInteger(design.offset) && number(design.offset,0,1e7));
   const {style,doors,picture} = design;
+  check(design.releaseAt == null || validRelease(design.releaseAt),'invalid_schedule');
+  check(design.giftAmbient === undefined || effects.some(([id])=>id===design.giftAmbient));
+  check(design.opening === undefined || openings.some(([id])=>id===design.opening));
   check(Array.isArray(style.colors) && style.colors.length >= 1 && style.colors.length <= 5 && style.colors.every(color));
   check(Array.isArray(style.patterns) && style.patterns.length >= 1 && style.patterns.length <= 3 &&
     style.patterns.every(pattern => patterns.includes(pattern)));
@@ -140,13 +144,14 @@ export function publications(store, clock = Date.now) {
       return true;
     }
     try {
-      if (path === '/api/publications/status' && req.method === 'GET') return send(200,{enabled:Boolean(store)});
+      if (path === '/api/publications/status' && req.method === 'GET') return send(200,{enabled:Boolean(store),scheduling:Boolean(store)});
       if (!store) throw new RequestError(503,'publish_unavailable');
       const now = new Date(clock()).toISOString();
       if (path === '/api/publications' && req.method === 'POST') {
         const document = calendar(await json(req));
         const view = token(), edit = token(), id = randomUUID();
         const expires_at = new Date(Date.parse(now) + lifetime).toISOString();
+        check(!document.design.releaseAt || (document.design.releaseAt > now && document.design.releaseAt < expires_at),'invalid_schedule');
         await store.create({id,view_hash:hash(view),edit_hash:hash(edit),expires_at,revision:1,document});
         return send(201,{id,view,edit,expiresAt:expires_at,revision:1});
       }
@@ -159,13 +164,18 @@ export function publications(store, clock = Date.now) {
       const row = await store.find(access);
       if (!row) throw new RequestError(404,'link_unavailable');
       if (req.method === 'GET') {
+        const releaseAt=row.document.design.releaseAt;
+        if(role==='view'&&validRelease(releaseAt)&&releaseAt>now)return send(200,{locked:true,releaseAt,serverNow:now});
         return send(200,{id:row.id,expiresAt:row.expires_at,revision:row.revision,calendar:row.document});
       }
       const input = await json(req);
       check(record(input) && Number.isInteger(input.revision));
+      const next=calendar(input.calendar);
+      const releaseAt=next.design.releaseAt;
+      check(!releaseAt || (Date.parse(releaseAt) < Date.parse(row.expires_at) && (releaseAt===row.document.design.releaseAt || releaseAt>now)),'invalid_schedule');
       const revision = input.revision + 1;
       const updated = await store.update({...access,now:new Date(clock()).toISOString(),revision:input.revision},
-        {document:calendar(input.calendar),revision});
+        {document:next,revision});
       if (!updated) throw new RequestError(409,'revision_conflict');
       return send(200,{revision,expiresAt:row.expires_at});
     } catch (error) {

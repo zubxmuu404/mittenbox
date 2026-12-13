@@ -102,3 +102,30 @@ test('edge adapter keeps cross-origin access on staging and checks the publicati
   assert.deepEqual((await published.json()).calendar,fixture());
   assert.equal((await request('/view','GET',{Origin:origin,Authorization:'Bearer '+edit})).status,404);
 });
+
+test('scheduled gift returns only lock metadata until the server clock reaches release',async t=>{
+  const directory=await mkdtemp(join(tmpdir(),'mittenbox-scheduled-'));
+  t.after(()=>rm(directory,{recursive:true,force:true}));
+  let now=Date.parse('2026-12-13T10:00:00.000Z');
+  const releaseAt='2026-12-14T10:00:00.000Z';
+  const handler=publications(localStore(directory),()=>now);
+  const server=createServer(handler);
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>server.close());
+  const base='http://127.0.0.1:'+server.address().port+'/api/publications';
+  const document=fixture();
+  const submit=()=>fetch(base,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(document)});
+  document.design.releaseAt='2027-02-01T10:00:00.000Z';
+  assert.equal((await submit()).status,400);
+  document.design.releaseAt=releaseAt;
+  const result=await submit();
+  assert.equal(result.status,201);
+  const {view,edit}=await result.json();
+  const read=(path,key)=>fetch(base+'/'+path,{headers:{Authorization:'Bearer '+key}});
+  const locked=await read('view',view);
+  assert.equal(locked.headers.get('cache-control'),'private, no-store');
+  assert.deepEqual(await locked.json(),{locked:true,releaseAt,serverNow:new Date(now).toISOString()});
+  assert.deepEqual((await (await read('edit',edit)).json()).calendar,document);
+  now=Date.parse(releaseAt);
+  assert.deepEqual((await (await read('view',view)).json()).calendar,document);
+});

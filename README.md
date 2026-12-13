@@ -15,3 +15,16 @@ For development, set `MITTENBOX_LOCAL_DATA_DIR` to a private temporary directory
 The public homepage is eligible for discovery through its title, description and robots file. Private link tokens travel in URL fragments and API authorization headers. API responses are private, non-cacheable and marked noindex. See [the handoff](docs/handoff.md) for the original design requirements.
 
 The optional creator support link below the published links defaults to `https://ezdn.app/zubxmuu`. To override it, set `VITE_MITTENBOX_SUPPORT_URL` to a public HTTPS URL before building. An explicitly empty setting hides the section.
+
+## Cozy experience and environment metadata
+
+Unconfigured builds are treated as staging and emit generic social metadata and a
+crawlable noindex directive. A future public deployment must explicitly set
+`MITTENBOX_SITE_ENV=production` and `MITTENBOX_PUBLIC_URL` to the approved HTTPS
+base URL to emit canonical metadata, WebSite structured data and a sitemap.
+
+Optional scheduled gifts are enabled in the creator UI only when the publication
+API advertises scheduling support. The view endpoint sends generic countdown
+metadata before release, while the edit endpoint retains capability-protected
+access. The release must be before the existing expiry. Clients who already
+received content before an owner adds a schedule may still retain their copy.

@@ -1,3 +1,5 @@
+import {giftTemplateStyle} from './gift-templates.mjs';
+import {effects,openings} from './cozy-settings.mjs';
 import {RecipientCalendar} from './Publication';
 import {alternateLayout,boxType,boxTypes} from './box-layouts.mjs';
 import {makeSticker,templateItems} from './card-tools.mjs';
@@ -206,11 +208,15 @@ export function FreeformCanvas({items,save,tr,ratio='3:4',paperSettings,readonly
    onKeyDown={e=>keyboard(e,item,i,handle)}>{handle==='rotate'?'↻':null}</button>)}</div>})}</div></div>
 }
 
-export default function CalendarBuilder({lang,t,name,to,from,count,ratio,setRatio,onBack,onNext,mode='style',initialCalendar,owner,updateIdentity,initialDraft,onDraft,draftStatus}){
+export default function CalendarBuilder({lang,t,name,to,from,count,ratio,setRatio,onBack,onNext,mode='style',initialCalendar,owner,updateIdentity,initialDraft,onDraft,draftStatus,giftTemplate}){
  const [showPreview,SP]=useState(false);
  const [recipientPreview,setRecipientPreview]=useState(null);
  const recipientDialog=useRef(null);
  useEffect(()=>{if(recipientPreview)recipientDialog.current.showModal()},[recipientPreview]);
+ const [openingMode,setOpeningMode]=useState(initialCalendar?.design?.opening??'envelope');
+ const [giftAmbient,setGiftAmbient]=useState(initialCalendar?.design?.giftAmbient??'none');
+ const [releaseAt,setReleaseAt]=useState(initialCalendar?.design?.releaseAt??null);
+ const [scheduling,setScheduling]=useState(false);
  const [outerMessage,setOuterMessage]=useState(initialCalendar?.design?.message??'');
  const [layoutChoice,setLayoutChoice]=useState(initialDraft?.layoutChoice??(owner?'saved':'primary'));
  const [customStickers,setCustomStickers]=useState(initialDraft?.customStickers??[]);
@@ -231,7 +237,7 @@ export default function CalendarBuilder({lang,t,name,to,from,count,ratio,setRati
  const save=fn=>CS(old=>({...old,[activeBox]:fn(old[activeBox]??[])})); const editItems=draftItem?[draftItem]:items; const editSave=fn=>draftItem?DI(d=>d?.id===draftItem.id?fn([d])[0]??null:d):save(fn); const currentItem=items.find(v=>v.id===selectedContent);
  const l=labels[lang],layout=layoutChoice==='alternate'?alternateLayout(count,ratio):getLayout(count,ratio);
  const initialDesign=initialCalendar?.design;
- const [type,setType]=useState(initialDesign?.type??'gift'),[style,S]=useState(initialDesign?.style??defaults),[picture,I]=useState(initialDesign?.picture??null),[error,E]=useState(''),[zoom,Z]=useState(initialDesign?.picture?.zoom??1),[x,X]=useState(initialDesign?.picture?.x??50),[y,Y]=useState(initialDesign?.picture?.y??50);
+ const [type,setType]=useState(initialDesign?.type??'gift'),[style,S]=useState(()=>initialDesign?.style??giftTemplateStyle(giftTemplate,defaults())),[picture,I]=useState(initialDesign?.picture??null),[error,E]=useState(''),[zoom,Z]=useState(initialDesign?.picture?.zoom??1),[x,X]=useState(initialDesign?.picture?.x??50),[y,Y]=useState(initialDesign?.picture?.y??50);
  const uploadRef=useRef(null);
  const [selected,Q]=useState(null),[overrides,O]=useState(initialDesign?.overrides??{}),[offset,F]=useState(initialDesign?.offset??0);
  const [recent,R]=useState([]),[paletteIndex,PI]=useState(0);
@@ -259,13 +265,13 @@ export default function CalendarBuilder({lang,t,name,to,from,count,ratio,setRati
  }
  function snapshot(){
   return {version:1,name,to,from,lang,ratio,layout:{minCanvasWidth:originalLayout?.minCanvasWidth??layout.minCanvasWidth,cells:displayCells},
-   design:{type,style,overrides,offset,message:outerMessage.trim(),doors:Object.fromEntries(displayCells.map((cell,i)=>[cell.id,box(cell.id,i)])),
+   design:{type,style,overrides,offset,giftAmbient,opening:openingMode,releaseAt,message:outerMessage.trim(),doors:Object.fromEntries(displayCells.map((cell,i)=>[cell.id,box(cell.id,i)])),
     picture:type==='picture'&&picture?{...picture,zoom,x,y}:null},
    boxes:Object.fromEntries(Object.entries(journal.present).filter(([id])=>Number(id)<=count).map(([id,b])=>[id,normalizeBox(b)]))};
  }
  useEffect(()=>{
    if(onDraft)onDraft(snapshot(),{mode,layoutChoice,activeBox,customStickers});
- },[name,to,from,lang,count,ratio,mode,type,style,picture,zoom,x,y,overrides,offset,journal.present,outerMessage,layoutChoice,activeBox,customStickers]);
+ },[name,to,from,lang,count,ratio,mode,type,style,picture,zoom,x,y,overrides,offset,journal.present,outerMessage,layoutChoice,activeBox,customStickers,openingMode,giftAmbient,releaseAt]);
 
  function addCustomSticker(sticker) {
    const [pw,ph]=paperSettings.ratio.split(':').map(Number);
@@ -331,6 +337,18 @@ export default function CalendarBuilder({lang,t,name,to,from,count,ratio,setRati
   <h2>{tr('Publish your MittenBox','เผยแพร่ MittenBox ของคุณ')}</h2>
   <p>{tr('Boxes with content','กล่องที่มีเนื้อหา')} {displayCells.filter(cell=>contents[cell.id]?.length).length} / {count}</p>
   <button type="button" onClick={()=>setRecipientPreview(snapshot())}>{tr('Preview as recipient','ดูแบบผู้รับ')}</button>
-  <PublishControls lang={lang} calendar={snapshot} owner={owner} active={publishing}/>
+  <details className="cozy-open-settings"><summary>{tr('Gift opening options','ตัวเลือกการเปิดของขวัญ')}</summary>
+    <label>{tr('Opening animation','แอนิเมชันเปิด')}<select value={openingMode} onChange={e=>setOpeningMode(e.target.value)}>
+      {openings.map(([id,en,th])=><option key={id} value={id}>{tr(en,th)}</option>)}
+    </select></label>
+    <label>{tr('Recipient atmosphere','บรรยากาศสำหรับผู้รับ')}<select value={giftAmbient} onChange={e=>setGiftAmbient(e.target.value)}>
+      {effects.map(([id,en,th])=><option key={id} value={id}>{tr(en,th)}</option>)}
+    </select></label>
+    {scheduling&&<label>{tr('Optional opening date and time','กำหนดวันเปิด (ไม่บังคับ)')} · {Intl.DateTimeFormat().resolvedOptions().timeZone}
+      <input type="datetime-local" value={releaseAt?new Date(Date.parse(releaseAt)-new Date(releaseAt).getTimezoneOffset()*60000).toISOString().slice(0,16):''}
+        onChange={e=>{const date=new Date(e.target.value);setReleaseAt(Number.isFinite(date.getTime())?date.toISOString():null)}}/>
+    </label>}
+  </details>
+  <PublishControls onScheduling={setScheduling} lang={lang} calendar={snapshot} owner={owner} active={publishing}/>
  </div></section>
 }
