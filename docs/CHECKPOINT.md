@@ -23,9 +23,15 @@
 - Remaining: validate gesture comfort and real provider audio on physical iPad. Deploy applies to staging only. Next action: collect iPad feedback on handle size and the two music cards.
 
 ## Compact previews, photo openings and music polish
-- Implementation `f18b33806c5f2c8e6dd49550d034f7171eb58336` is live on [Render Staging](https://mittenbox-sticker-preview.onrender.com/) via `dep-dcf0kn8m7kps73cq1h70`. Verified the deployed stylesheet and browser navigation through compact Style → Boxes.
+- Implementation `f18b33806c5f2c8e6dd49550d034f7171eb58336` was live on [Render Staging](https://mittenbox-sticker-preview.onrender.com/) via `dep-dcf0kn8m7kps73cq1h70`. Verified the deployed stylesheet and browser navigation through compact Style → Boxes.
 - `src/CalendarBuilder.jsx` and `src/scrapbook-ui.css` collapse calendar details in Style, fit the wide-screen canvas and calendar preview to available space, and move rotation outside the selection when space allows.
 - `src/frame-opening.mjs` and `src/FrozenFrames.jsx` crop slot photos using the connected transparency of the approved material artwork. The shared renderer uses the mask in the editor, preview and recipient views.
 - `src/MusicCard.jsx` and `src/app.css` refine both square-cover layouts and size the player dialog by provider. Playback links and stored cover images remain compatible.
 - 71 unit tests and build passed. Browser checks covered compact preview sizes, pointer and simulated touch, circle/oval pixels in editor and read-only preview, and compact Apple Music player with a stub. Existing responsive, frame, publishing and bead browser suites passed locally. [CI](https://github.com/zubxmuu404/mittenbox/actions/runs/49059066526) and [screenshots](https://github.com/zubxmuu404/mittenbox/actions/runs/49059066526/artifacts/16652798291).
 - Remaining and next action: collect physical iPad feedback for the new sizing, placement and player dialog. Provider audio was not part of the automated check for this rollout.
+
+## Scrapbook finishing touches
+- Implementation `e7fb51c6d01b7b6699f5924ccb5d56befe350780` is live on [Render Staging](https://mittenbox-sticker-preview.onrender.com/) via `dep-dcf1nr0m7kps73ctlfk0`. Verified homepage HTTP 200 and the new JavaScript and stylesheet.
+- `src/main.jsx`, `src/ScrapbookExamples.jsx` and `src/scrapbook-finish.css` add layered paper, tape, a demo prompt and three examples. `src/Publication.jsx` adds a compact recipient gift label. Style and Boxes get clearer selected states and dividers.
+- 71 unit tests and build passed. Publishing, responsive, editor-controls and bead browser suites passed. Checked desktop and Thai mobile home plus mobile recipient screenshots. [CI](https://github.com/zubxmuu404/mittenbox/actions/runs/49065587022) and [screenshots](https://github.com/zubxmuu404/mittenbox/actions/runs/49065587022/artifacts/16655113774).
+- Remaining: collect visual feedback on physical devices. No new blocker. Next action: review updated home and recipient design on iPad.
