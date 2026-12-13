@@ -66,10 +66,7 @@
   position:relative;
   max-width:100%;
   padding:8px 15px 10px;
-  background:#f3e4d6;
-  border:1px solid #cfb29b;
-  border-radius:3px;
-  box-shadow:2px 3px 0 #e8d5c3;
+
 }
 .recipient-gift-label h1 {
   font-size:clamp(1.8rem,5vw,2.9rem);
@@ -101,7 +98,7 @@
 .recipient-gift-divider { margin-inline:auto; }
 .recipient-signature { text-align:right;margin:12px 0;overflow-wrap:anywhere; }
 .recipient-signature p { margin:6px 0; }
-.recipient-message { padding:10px 14px;background:#f4e6da;border:1px solid #dac1ac;white-space:pre-wrap; }
+.recipient-message { padding:10px 14px;white-space:pre-wrap; }
 .envelope-replay { font-size:.85rem;text-decoration:underline; }
 .recipient-envelope { min-height:min(60dvh,460px);display:grid;place-items:center; }
 .recipient-envelope button { display:grid;gap:26px;justify-items:center;padding:24px;font-weight:600; }
@@ -122,15 +119,5 @@
 .card-template-menu button { margin:3px; }
 .custom-sticker-list { display:flex;flex-wrap:wrap;gap:5px; }
 .custom-sticker-list img { width:38px;height:38px;object-fit:contain; }
-.box-type-guide { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:.82rem; }
 .draft-status { color:#6e5242; }
 .calendar { container-type:inline-size; }
-.box-type-guide span { display:grid;justify-items:center;align-content:end;gap:2px; }
-.box-type-guide i { display:block;width:var(--sample-size);aspect-ratio:var(--sample-aspect,1);background:#a37b61;border-radius:2px; }
-.box-type-guide [data-size=XS] { --sample-size:11px; }
-.box-type-guide [data-size=S] { --sample-size:15px; }
-.box-type-guide [data-size=M] { --sample-size:19px; }
-.box-type-guide [data-size=L] { --sample-size:23px; }
-.box-type-guide [data-size=XL] { --sample-size:27px; }
-.box-type-guide [data-shape=landscape] i { width:calc(var(--sample-size)*1.25);--sample-aspect:1.5625; }
-.box-type-guide [data-shape=portrait] i { width:calc(var(--sample-size)*.8);--sample-aspect:.64; }
