@@ -1,19 +1,20 @@
 import {publications} from '../../../server/publications.mjs';
 
-const allowed = 'https://mittenbox-sticker-preview.onrender.com';
+const allowed = ['https://mittenbox-sticker-preview.onrender.com', 'https://mittenbox.onrender.com'];
 const routes = /^\/(?:functions\/v1\/)?mittenbox-publishing(\/(?:status|view|edit))?\/?$/;
 
-export function edgeHandler(store, origin = allowed) {
+export function edgeHandler(store, origins = allowed) {
   const handle = publications(store);
   return async request => {
     const requestOrigin = request.headers.get('origin');
-    const cors = requestOrigin === origin ? {
-      'Access-Control-Allow-Origin': origin,
+    const permitted = [origins].flat().includes(requestOrigin);
+    const cors = permitted ? {
+      'Access-Control-Allow-Origin': requestOrigin,
       'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
       'Access-Control-Allow-Headers': 'Authorization, Content-Type',
       'Vary': 'Origin',
     } : {'Vary': 'Origin'};
-    if (requestOrigin && requestOrigin !== origin) {
+    if (requestOrigin && !permitted) {
       return new Response(null, {status:403,headers:cors});
     }
     const path = new URL(request.url).pathname.match(routes);

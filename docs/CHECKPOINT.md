@@ -67,3 +67,7 @@
 ## Note Add controls · 2026-12-13
 - 79fd99a5fe5c2e9375cf7c9b41457bfb420afd9e live on staging dep-dcf5aet6e07s73bkm5v0. Verified all four JS action groups and live CSS. src/CalendarBuilder.jsx, StickerLibrary.jsx, MotifLibrary.jsx, LetteringLibrary.jsx and scrapbook-ui.css use tool-local sticky green plus buttons. Direct custom sticker insertion preserved.
 - Unit/build and responsive checks passed, CI 49086325089 success. tests/browser-responsive.py checks color, visibility and 48px height across four widths. Next: native iOS keyboard and scrolling feedback. No production change.
+
+## Public beta 2026-12-13
+- Owner authorized public static site https://mittenbox.onrender.com/ on Render srv-dcf6qr5g1s2s739kp470, manual deploy only. Live frontend f2a3c6e08b3f3749f3c042482b8aad76fd32b35a via dep-dcf6qrdg1s2s739kp530. Staging remains separate. Verified public canonical, robots and homepage-only sitemap. No Search Console submission.
+- Existing shared Supabase publishing Edge v3 allows both exact origins. handler.mjs and tests/publications.test.mjs, npm test 75 passed, live preflight 204 both, unrelated origin 403. Next: real public link round trip and Search Console verification. No main merge.

@@ -82,13 +82,17 @@ test('database adapter includes role, expiration and revision in the same condit
   assert.equal(options.headers.Authorization,'Bearer server-key');
 });
 
-test('edge adapter keeps cross-origin access on staging and checks the publication capability',async t => {
+test('edge adapter keeps cross-origin access on staging and public sites and checks the publication capability',async t => {
   const directory = await mkdtemp(join(tmpdir(),'mittenbox-edge-test-'));
   t.after(() => rm(directory,{recursive:true,force:true}));
   const handler = edgeHandler(localStore(directory));
   const origin = 'https://mittenbox-sticker-preview.onrender.com';
   const base = 'https://db.example/functions/v1/mittenbox-publishing';
   const request = (path,method,headers,body) => handler(new Request(base+path,{method,headers,body}));
+  const live = 'https://mittenbox.onrender.com';
+  const check = await request('/view','OPTIONS',{Origin:live});
+  assert.equal(check.status,204);
+  assert.equal(check.headers.get('Access-Control-Allow-Origin'),live);
   const preflight = await request('/view','OPTIONS',{Origin:origin,'Access-Control-Request-Headers':'authorization'});
   assert.equal(preflight.status,204);
   assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),origin);
