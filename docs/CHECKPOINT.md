@@ -63,3 +63,7 @@
 - src/Cozy.jsx, cozy.css, cozy-settings.mjs: all six falling themes including snow dots/flakes. main.jsx, ScrapbookExamples.jsx, scrapbook-finish.css: bare demo, idle hint, number clarity, loading and compact player. CalendarBuilder.jsx: layer thumbnails/locks and no opening selector. Publication.jsx and letter.jpg: single envelope, replay, skip, remembered state. Legacy opening choices display the envelope.
 - npm test 75 passed, build passed, five Chromium suites passed, updated tests/browser-cozy.py and tests/browser-publishing.py. CI 49084998557 succeeded. Reviewed desktop/mobile screens and sampled mid-open frame. Tested layer lock/unlock at 390 and 1280.
 - Next: owner test iOS Safari and LINE animation, layer interactions and music. Actual device behavior and Adobe Stock license scope not independently verified.
+
+## Note Add controls · 2026-12-13
+- 79fd99a5fe5c2e9375cf7c9b41457bfb420afd9e live on staging dep-dcf5aet6e07s73bkm5v0. Verified all four JS action groups and live CSS. src/CalendarBuilder.jsx, StickerLibrary.jsx, MotifLibrary.jsx, LetteringLibrary.jsx and scrapbook-ui.css use tool-local sticky green plus buttons. Direct custom sticker insertion preserved.
+- Unit/build and responsive checks passed, CI 49086325089 success. tests/browser-responsive.py checks color, visibility and 48px height across four widths. Next: native iOS keyboard and scrolling feedback. No production change.
