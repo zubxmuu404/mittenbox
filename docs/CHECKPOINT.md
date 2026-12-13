@@ -31,7 +31,15 @@
 - Remaining and next action: collect physical iPad feedback for the new sizing, placement and player dialog. Provider audio was not part of the automated check for this rollout.
 
 ## Scrapbook finishing touches
-- Implementation `e7fb51c6d01b7b6699f5924ccb5d56befe350780` is live on [Render Staging](https://mittenbox-sticker-preview.onrender.com/) via `dep-dcf1nr0m7kps73ctlfk0`. Verified homepage HTTP 200 and the new JavaScript and stylesheet.
+- Implementation `e7fb51c6d01b7b6699f5924ccb5d56befe350780` was live on [Render Staging](https://mittenbox-sticker-preview.onrender.com/) via `dep-dcf1nr0m7kps73ctlfk0`. Verified homepage HTTP 200 and the new JavaScript and stylesheet.
 - `src/main.jsx`, `src/ScrapbookExamples.jsx` and `src/scrapbook-finish.css` add layered paper, tape, a demo prompt and three examples. `src/Publication.jsx` adds a compact recipient gift label. Style and Boxes get clearer selected states and dividers.
 - 71 unit tests and build passed. Publishing, responsive, editor-controls and bead browser suites passed. Checked desktop and Thai mobile home plus mobile recipient screenshots. [CI](https://github.com/zubxmuu404/mittenbox/actions/runs/49065587022) and [screenshots](https://github.com/zubxmuu404/mittenbox/actions/runs/49065587022/artifacts/16655113774).
 - Remaining: collect visual feedback on physical devices. No new blocker. Next action: review updated home and recipient design on iPad.
+
+## Recipient envelope and creator tools
+- Implementation `f4675dc78015146de9b116b2b34e68c9f32acb2f` is live on [Render Staging](https://mittenbox-sticker-preview.onrender.com/) via `dep-dcf2a6lg1s2s7396jgeg`. Verified HTTP and new bundle.
+- `src/Publication.jsx` and `src/scrapbook-finish.css` add the envelope, replay, reduced-motion handling, sender note and revised header/number styling. `src/CalendarBuilder.jsx` offers recipient preview and optional message. The existing API preserves the message in design metadata.
+- `src/box-layouts.mjs` provides area-based classes and alternate arrangements for 5–25 boxes across four ratios. Existing published coordinates are preserved by default during edits. `src/card-tools.mjs` adds three empty-box layouts and reusable image stickers with optional circle crop.
+- `src/drafts.mjs` stores the latest unpublished builder draft and custom stickers in IndexedDB on the same browser. `src/PublishControls.jsx` shares the recipient link with clipboard fallback; publication credentials are separate from the draft.
+- 72 unit tests, build, browser publishing, editor controls, responsive and beads passed locally. Mocked native share passed. [CI](https://github.com/zubxmuu404/mittenbox/actions/runs/49068809082) and [screenshots](https://github.com/zubxmuu404/mittenbox/actions/runs/49068809082/artifacts/16656573214).
+- Remaining: verify the real iOS share sheet and animation on a physical device. Next action: collect feedback from the staging gift and draft flows.
