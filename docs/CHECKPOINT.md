@@ -16,8 +16,16 @@
 - Remaining and blockers — At that rollout the support URL was pending and the player iframe was stubbed in browser tests. No production changes.
 
 ## iPad editor feedback, music covers and support
-- Implementation `5913223f5b88d086a8d1223bb6ed925a060adf0f` is live on [Render Staging](https://mittenbox-sticker-preview.onrender.com/) via `dep-dcf07h7f3r2c73f9dsl0`. Confirmed HTTP 200, new bundle and browser entry through Setup → Style → Boxes with compact identity, portrait music card and transform handles.
+- Implementation `5913223f5b88d086a8d1223bb6ed925a060adf0f` was live on [Render Staging](https://mittenbox-sticker-preview.onrender.com/) via `dep-dcf07h7f3r2c73f9dsl0`. Confirmed HTTP 200, new bundle and browser entry through Setup → Style → Boxes with compact identity, portrait music card and transform handles.
 - `src/CalendarBuilder.jsx` moves identity into Calendar details on Boxes, groups paper and opacity settings, and supports pointer and keyboard manipulation. `src/object-transform.mjs` calculates rotated local axes, distinct width and height handles, and rotation. Existing Undo still commits one step per pointer gesture.
 - `src/FrozenFrames.jsx` groups frame choice, colors/pattern and crop. `src/MusicCard.jsx` offers horizontal and portrait designs with optional square cover images stored with the publication. `src/PublishControls.jsx` links to EasyDonate below the creator links. The supplied URL was observed redirecting to the public zubxmuu page.
 - 70 unit tests, Vite build, browser editor controls, responsive, publishing, beads and frame regression passed locally. [CI passed](https://github.com/zubxmuu404/mittenbox/actions/runs/49056773747), with [responsive screenshots](https://github.com/zubxmuu404/mittenbox/actions/runs/49056773747/artifacts/16652236470).
 - Remaining: validate gesture comfort and real provider audio on physical iPad. Deploy applies to staging only. Next action: collect iPad feedback on handle size and the two music cards.
+
+## Compact previews, photo openings and music polish
+- Implementation `f18b33806c5f2c8e6dd49550d034f7171eb58336` is live on [Render Staging](https://mittenbox-sticker-preview.onrender.com/) via `dep-dcf0kn8m7kps73cq1h70`. Verified the deployed stylesheet and browser navigation through compact Style → Boxes.
+- `src/CalendarBuilder.jsx` and `src/scrapbook-ui.css` collapse calendar details in Style, fit the wide-screen canvas and calendar preview to available space, and move rotation outside the selection when space allows.
+- `src/frame-opening.mjs` and `src/FrozenFrames.jsx` crop slot photos using the connected transparency of the approved material artwork. The shared renderer uses the mask in the editor, preview and recipient views.
+- `src/MusicCard.jsx` and `src/app.css` refine both square-cover layouts and size the player dialog by provider. Playback links and stored cover images remain compatible.
+- 71 unit tests and build passed. Browser checks covered compact preview sizes, pointer and simulated touch, circle/oval pixels in editor and read-only preview, and compact Apple Music player with a stub. Existing responsive, frame, publishing and bead browser suites passed locally. [CI](https://github.com/zubxmuu404/mittenbox/actions/runs/49059066526) and [screenshots](https://github.com/zubxmuu404/mittenbox/actions/runs/49059066526/artifacts/16652798291).
+- Remaining and next action: collect physical iPad feedback for the new sizing, placement and player dialog. Provider audio was not part of the automated check for this rollout.
