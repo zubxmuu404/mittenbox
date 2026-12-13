@@ -82,12 +82,12 @@ export function CozyAudio({lang}) {
     }
     remember('site-sfx',next?'on':'off');setSfx(next);
   }
-  return <details className="cozy-tools"><summary>{tr('Sound','เสียง')}</summary>
+  return <details className="cozy-tools"><summary>{tr('Sound','เสียง')}</summary><div className="cozy-tool-panel">
     <button type="button" aria-pressed={music} onClick={toggleMusic}>{tr('Background music','เพลงพื้นหลัง')}</button>
     <button type="button" aria-pressed={sfx} onClick={toggleSfx}>{tr('Sound effects','เสียงประกอบ')}</button>
     {!music&&stored('site-music','off')==='on'&&<small>{tr('Tap to resume music','แตะเพื่อเปิดเพลงต่อ')}</small>}
     {!sfx&&stored('site-sfx','off')==='on'&&<small>{tr('Tap to resume effects','แตะเพื่อเปิดเสียงประกอบต่อ')}</small>}
     {failed&&<p role="status">{tr('Music could not start. Try again.','เปิดเพลงไม่ได้ ลองกดอีกครั้ง')}</p>}
-    <audio ref={audio} loop preload="none"/>
+    </div><audio ref={audio} loop preload="none"/>
   </details>;
 }

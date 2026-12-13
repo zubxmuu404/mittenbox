@@ -30,13 +30,13 @@ export function Ambient({kind,enabled=true}) {
 }
 export function ThemeTools({lang,theme,onTheme,ambient,onAmbient}) {
   const tr=(en,th)=>lang==='th'?th:en;
-  return <details className="cozy-tools"><summary>{tr('Atmosphere','บรรยากาศ')}</summary>
+  return <details className="cozy-tools"><summary>{tr('Atmosphere','บรรยากาศ')}</summary><div className="cozy-tool-panel">
     <label>{tr('Website theme','ธีมเว็บไซต์')}<select value={theme} onChange={e=>onTheme(e.target.value)}>
       <option value="seasonal">{tr('Follow the season','เปลี่ยนตามเทศกาล')}</option>
       {themes.map(([id,en,th])=><option key={id} value={id}>{tr(en,th)}</option>)}
     </select></label>
     <label><input type="checkbox" checked={ambient} onChange={e=>onAmbient(e.target.checked)}/> {tr('Ambient motion','แอนิเมชันบรรยากาศ')}</label>
-  </details>;
+  </div></details>;
 }
 export function CozyFooter({lang}) {
   return <footer className="cozy-footer"><img alt="" src={import.meta.env.BASE_URL+'assets/illustrations/stamp.svg'}/>

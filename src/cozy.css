@@ -20,7 +20,7 @@
 .cozy-footer {display:flex;gap:.55rem;align-items:center;margin-top:1.75rem;padding:.45rem 0;border-top:1px dashed var(--cozy-trim);font-size:.85rem}
 .cozy-footer img {width:26px;height:26px}
 .builder-controls>label>textarea {display:block;width:100%;min-height:4rem}
-.recipient-gift-label h1:focus:not(:focus-visible) {outline:none}
+.recipient-gift-label h1[tabindex="-1"]:focus {outline:none}
 .cozy-open-settings {margin:.75rem 0}
 .cozy-open-settings label {display:block;margin:.5rem 0}
 .cozy-stage-mark {display:block;font-size:clamp(4rem,20vw,8rem)}
@@ -47,3 +47,15 @@
 .demo-paper-tape {background-image:repeating-linear-gradient(90deg,#fff2 0 4px,transparent 4px 8px),repeating-linear-gradient(0deg,#fff2 0 4px,transparent 4px 8px)}
 .cozy-tools[open] {padding:0 .2rem}
 .cozy-tools :is(button,select) {min-height:32px}
+@media(max-width:520px) {
+  .cozy-shell>header {gap:4px;align-items:center}
+  .cozy-shell>header .brand img {width:clamp(94px,30vw,126px)}
+  .cozy-shell>header nav {display:flex;align-items:center;gap:0}
+  .cozy-shell>header nav button {padding-inline:4px}
+  .cozy-tools summary {list-style:none;padding-inline:.28rem}
+  .cozy-tools summary::-webkit-details-marker {display:none}
+  .cozy-shell>header .cozy-tools[open] {z-index:5}
+}
+.cozy-tools[open]{z-index:5}
+.cozy-tool-panel {position:absolute;right:0;top:100%;min-width:170px;background:#fffaf2;border:1px solid #c9aa93;padding:.25rem;box-shadow:0 3px 6px #54372a20}
+.cozy-tool-panel button {display:block;width:100%;text-align:left}
