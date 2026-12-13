@@ -1,10 +1,11 @@
 from pathlib import Path
+from os import environ
 from playwright.sync_api import sync_playwright, expect
 import os
 out=Path("responsive-screenshots")
 out.mkdir(exist_ok=True)
 with sync_playwright() as p:
-    browser=p.chromium.launch()
+    browser=p.chromium.launch(executable_path=environ.get("CHROMIUM_EXECUTABLE"))
     for w,h in [(390,844),(768,1024),(1024,768),(1440,900)]:
         page=browser.new_page(viewport={"width":w,"height":h})
         errors=[]
@@ -50,8 +51,8 @@ with sync_playwright() as p:
 
         page.get_by_role("button",name="Add sticker").click()
         expect(page.locator(".active-library")).to_have_count(0)
-        expect(page.locator(".object-transform")).to_be_visible()
-        opacity=page.locator(".object-transform input[type=range]").nth(2)
+        page.locator(".object-opacity summary").click()
+        opacity=page.locator(".object-opacity input[type=range]")
         expect(opacity).to_have_value("100")
         opacity.fill("50")
         expect(opacity).to_have_value("50")
@@ -75,7 +76,8 @@ with sync_playwright() as p:
                 page.get_by_role("button",name="Add to box",exact=True).click()
             obj=page.locator('.builder-preview [data-object-kind="'+kind+'"]').last
             expect(obj).to_be_visible()
-            opacity=page.locator(".object-transform input[type=range]").nth(2)
+            page.locator(".object-opacity summary").click()
+            opacity=page.locator(".object-opacity input[type=range]")
             opacity.fill("50")
             expect(obj.locator("[data-object-content]")).to_have_css("opacity","0.5")
             page.get_by_role("button",name="Preview box").click()

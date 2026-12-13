@@ -33,9 +33,57 @@ export function FrozenFrame({item,preview=false}){
  o.drawImage(c,0,0);if(!cancelled&&ref.current){ref.current.width=w;ref.current.height=h;ref.current.getContext('2d').drawImage(out,0,0)}
  }render().catch(()=>{if(!cancelled&&ref.current)ref.current.getContext('2d').clearRect(0,0,ref.current.width,ref.current.height)});return()=>{cancelled=true}},[item,preview,a]);
  if(!a)return null;if(preview)return <img src={a.layers.recombined} alt={a.name} draggable={false} style={{width:'100%',height:'100%',objectFit:'contain'}}/>;
- return <canvas ref={ref} width={a.width} height={a.height} aria-label={a.name} style={{width:'100%',height:'100%',objectFit:'contain',display:'block'}}/>;
+ return <canvas ref={ref} width={a.width} height={a.height} aria-label={a.name} style={{width:'100%',height:'100%',objectFit:item.frameStretch?'fill':'contain',display:'block'}}/>;
 }
-export function FrozenInspector({item,update,tr}){
+export function FrozenInspector({item,update,tr,paperRatio}){
  const f=item.frame??{},p=patternSettings(f),set=patch=>update({frame:{...f,...patch}}),pattern=patch=>set({pattern:{...p,...patch}}),entry=getFrame(f.frameId);
- return <div style={{display:'grid',gap:8}}><button onClick={()=>update({frame:{type:'none'}})}>{tr('No frame','ไม่ใส่กรอบ')}</button><div style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))',gap:8}}>{frameRegistry.map(v=><button type="button" key={v.id} aria-pressed={f.frameId===v.id} onClick={()=>update({frame:preset(v)})} style={{minWidth:0,padding:5,background:'#FAF7EF',border:'1px solid '+(f.frameId===v.id?'#54372A':'#D5C1AD')}}><span style={{display:'block',height:76}}><FrozenFrame item={{frame:preset(v)}} preview/></span><small>{v.name}</small></button>)}</div>{entry&&<>{[['baseColor',tr('Frame color','สีกรอบ'),f.baseColor,v=>set({baseColor:v})],['color',tr('Pattern color','สีลาย'),p.color,v=>pattern({color:v})]].map(([k,l,v,fn])=><label key={k}>{l}<input type="color" value={hex(v,'#FAF7EF')} onChange={e=>fn(e.target.value)}/><input aria-label={l+' HEX'} key={v} defaultValue={v} maxLength={7} onBlur={e=>{if(/^#[0-9a-f]{6}$/i.test(e.target.value))fn(e.target.value);else e.target.value=v}}/></label>)}<label>{tr('Placement','การจัดเรียง')}<select value={p.placement} onChange={e=>pattern({placement:e.target.value})}>{modes.map(m=><option key={m}>{m}</option>)}</select></label><label>{tr('Motif','ลวดลาย')}<select value={p.motif} onChange={e=>pattern({motif:e.target.value})}>{['star','heart','dot'].map(m=><option key={m}>{m}</option>)}</select></label>{[['size',2,30],['spacing',8,65]].map(([k,min,max])=><label key={k}>{k} {p[k]}<input type="range" min={min} max={max} value={p[k]} onChange={e=>pattern({[k]:+e.target.value})}/></label>)}<button onClick={()=>update({frame:preset(entry)})}>{tr('Reset frame','คืนค่ากรอบ')}</button>{Array.from({length:entry.slotCount},(_,i)=><label key={i}>{tr('Photo','รูป')} {i+1}<input type="file" accept="image/*" onChange={e=>{const file=e.target.files?.[0];if(!file||!file.type.startsWith('image/')||file.size>20*1024*1024)return;const reader=new FileReader();reader.onload=()=>update({photos:setSlotImage(item.photos,i,reader.result)});reader.readAsDataURL(file)}}/>{['x','y','z'].map(k=><input key={k} aria-label={'Crop '+k+' '+(i+1)} type="range" min={k==='z'?1:0} max={k==='z'?3:100} step={k==='z'?.05:1} value={item.crops?.[i]?.[k]??(k==='z'?1:50)} onChange={e=>update({crops:{...item.crops,[i]:{...item.crops?.[i],[k]:+e.target.value}}})}/>)}</label>)}</>}</div>
+ function chooseFrame(frame) {
+   const artwork=original(frame.id);
+   const position=item.position;
+   if(!position||!paperRatio||!artwork){
+     update({frame:preset(frame),frameStretch:false});
+     return;
+   }
+   const [width,height]=paperRatio.split(':').map(Number);
+   const ratio=(artwork.height/artwork.width)*(width/height);
+   const w=Math.max(1,Math.min(position.w,100-position.x,(100-position.y)/ratio));
+   update({frame:preset(frame),frameStretch:false,position:{...position,w,h:w*ratio}});
+ }
+ return <div className="photo-frame-settings">
+   {entry&&Array.from({length:entry.slotCount},(_,i)=><div key={i} className="frame-photo-slot">
+     <label>{tr('Photo','รูป')} {i+1}<input type="file" accept="image/*" onChange={e=>{
+       const file=e.target.files?.[0];
+       if(!file||!file.type.startsWith('image/')||file.size>20*1024*1024)return;
+       const reader=new FileReader();
+       reader.onload=()=>update({photos:setSlotImage(item.photos,i,reader.result)});
+       reader.readAsDataURL(file);
+     }}/></label>
+     {slotImage(item,i)&&<details><summary>{tr('Crop photo','ครอปรูป')}</summary>
+       {[['x','Horizontal','ซ้าย–ขวา'],['y','Vertical','บน–ล่าง'],['z','Zoom','ซูม']].map(([k,en,th])=><label key={k}>
+         {tr(en,th)}<input aria-label={'Crop '+k+' '+(i+1)} type="range" min={k==='z'?1:0} max={k==='z'?3:100} step={k==='z'?.05:1}
+           value={item.crops?.[i]?.[k]??(k==='z'?1:50)} onChange={e=>update({crops:{...item.crops,[i]:{...item.crops?.[i],[k]:+e.target.value}}})}/>
+       </label>)}
+     </details>}
+   </div>)}
+   <details open={!entry}><summary>{tr('Choose frame','เลือกกรอบ')}</summary>
+     <button type="button" onClick={()=>update({frame:{type:'none'}})}>{tr('No frame','ไม่ใส่กรอบ')}</button>
+     <div className="photo-frame-options">{frameRegistry.map(v=><button type="button" key={v.id} aria-pressed={f.frameId===v.id} onClick={()=>chooseFrame(v)}>
+       <span style={{display:'block',height:64}}><FrozenFrame item={{frame:preset(v)}} preview/></span><small>{v.name}</small>
+     </button>)}</div>
+   </details>
+   {entry&&<details><summary>{tr('Colors and pattern','สีและลวดลาย')}</summary>
+     {[['baseColor',tr('Frame color','สีกรอบ'),f.baseColor,v=>set({baseColor:v})],['color',tr('Pattern color','สีลาย'),p.color,v=>pattern({color:v})]].map(([k,l,v,fn])=><div className="frame-color-row" key={k}>
+       <label>{l}<input type="color" value={hex(v,'#FAF7EF')} onChange={e=>fn(e.target.value)}/></label>
+       <input aria-label={l+' HEX'} key={v} defaultValue={v} maxLength={7} onBlur={e=>{if(/^#[0-9a-f]{6}$/i.test(e.target.value))fn(e.target.value);else e.target.value=v}}/>
+     </div>)}
+     <label>{tr('Motif','ลวดลาย')}<select value={p.motif} onChange={e=>pattern({motif:e.target.value})}>{['star','heart','dot'].map(m=><option key={m}>{m}</option>)}</select></label>
+     <details><summary>{tr('Pattern adjustments','ปรับรายละเอียดลาย')}</summary>
+       <label>{tr('Placement','การจัดเรียง')}<select value={p.placement} onChange={e=>pattern({placement:e.target.value})}>{modes.map(m=><option key={m}>{m}</option>)}</select></label>
+       {[['size',2,30,'Size','ขนาด'],['spacing',8,65,'Spacing','ระยะห่าง']].map(([k,min,max,en,th])=><label key={k}>{tr(en,th)} {p[k]}
+         <input type="range" min={min} max={max} value={p[k]} onChange={e=>pattern({[k]:+e.target.value})}/>
+       </label>)}
+     </details>
+     <button type="button" onClick={()=>update({frame:preset(entry)})}>{tr('Reset frame','คืนค่ากรอบ')}</button>
+   </details>}
+ </div>
 }

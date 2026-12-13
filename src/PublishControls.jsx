@@ -22,7 +22,7 @@ function supportUrl(value) {
   } catch {return null;}
 }
 
-const support = supportUrl(import.meta.env.VITE_MITTENBOX_SUPPORT_URL);
+const support = supportUrl(import.meta.env.VITE_MITTENBOX_SUPPORT_URL ?? "https://ezdn.app/zubxmuu");
 
 export function PublishControls({lang, calendar, owner, active}) {
   const [result,setResult] = useState(null);

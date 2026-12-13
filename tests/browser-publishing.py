@@ -1,4 +1,6 @@
 from os import environ
+from pathlib import Path
+import re
 from playwright.sync_api import expect, sync_playwright
 
 base = environ.get("TEST_URL", "http://127.0.0.1:4173/")
@@ -42,6 +44,15 @@ with sync_playwright() as p:
     author.get_by_label("Song title").fill("Song for MittenBox")
     author.get_by_label("Artist").fill("Test musician")
     author.get_by_label("URL").fill("https://youtube.com/shorts/M7lc1UVf-VE")
+    author.get_by_label("Upload square cover").set_input_files({"name": "album.png", "mimeType": "image/png", "buffer": png})
+    expect(author.get_by_role("button", name="Remove cover")).to_be_visible()
+    author.get_by_role("button", name="Portrait", exact=True).click()
+    expect(author.locator(".music-editor-preview .music-card-portrait img")).to_be_visible()
+    Path("responsive-screenshots").mkdir(exist_ok=True)
+    author.locator(".music-editor-preview").screenshot(path="responsive-screenshots/music-portrait.png")
+    author.get_by_role("button",name="Horizontal",exact=True).click()
+    author.locator(".music-editor-preview").screenshot(path="responsive-screenshots/music-horizontal.png")
+    author.get_by_role("button",name="Portrait",exact=True).click()
     author.get_by_role("button", name="Add to box", exact=True).click()
     card=author.locator('.builder-preview [data-object-kind="music"]')
     expect(card).to_contain_text("Song for MittenBox")
@@ -58,7 +69,7 @@ with sync_playwright() as p:
     edit = author.get_by_label("Private edit link",exact=True).input_value()
     assert view != edit and "#view=" in view and "#edit=" in edit
 
-    expect(author.get_by_text("Support MittenBox",exact=True)).to_have_count(0)
+    expect(author.get_by_role("link",name="Support MittenBox")).to_have_attribute("href","https://ezdn.app/zubxmuu")
     recipient = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
     recipient.goto(view)
     expect(recipient.get_by_role("heading", name="Keepsake")).to_be_visible()
@@ -69,6 +80,8 @@ with sync_playwright() as p:
     expect(dialog.locator('[data-object-kind="lettering"] canvas')).to_have_attribute("data-bead-status","ready")
     expect(dialog.locator('[data-object-kind="photo"] img')).to_be_visible()
     assert dialog.locator('[data-object-kind="photo"] img').evaluate("(img) => img.complete && img.naturalWidth === 1")
+    expect(dialog.locator('.music-card-portrait .music-cover img')).to_have_attribute("src", re.compile(r"^data:image/jpeg;base64,"))
+    expect(recipient.get_by_role("link",name="Support MittenBox")).to_have_count(0)
     recipient.route("https://www.youtube.com/embed/**",lambda route: route.fulfill(body="Provider test fixture"))
     dialog.get_by_role("button",name="Listen",exact=True).click()
     player=recipient.locator(".music-player")
@@ -82,7 +95,7 @@ with sync_playwright() as p:
 
     owner = browser.new_page()
     owner.goto(edit)
-    expect(owner.get_by_role("heading", name="Keepsake")).to_be_visible()
+    expect(owner.get_by_role("heading", name="Keepsake")).to_have_count(0)
     owner.get_by_text("Calendar details",exact=True).click()
     owner.get_by_label("Calendar name").fill("Revised keepsake")
     owner.get_by_role("button", name="Next: Publishing").click()
@@ -92,7 +105,8 @@ with sync_playwright() as p:
     expect(recipient.get_by_role("heading", name="Revised keepsake")).to_be_visible()
 
     owner.get_by_role("button", name="Back").click()
-    owner.get_by_text("Calendar details",exact=True).click()
+    if not owner.get_by_role("button", name="Edit calendar design").is_visible():
+        owner.get_by_text("Calendar details",exact=True).click()
     owner.get_by_role("button", name="Edit calendar design").click()
     owner.get_by_role("button", name="Picture Window", exact=False).click()
     owner.locator("input[type=file]").set_input_files({"name": "cover.png", "mimeType": "image/png", "buffer": png})
