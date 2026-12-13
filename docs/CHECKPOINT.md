@@ -9,8 +9,15 @@
 - Remaining: Search Console indexing status remains unverified. Staging publishing is complete. Production is outside this rollout.
 
 ## Creator feedback and demo reset
-- Implementation 858fa18d790dddf32eaf019a0164515e70fa9961 is live on [Staging](https://mittenbox-sticker-preview.onrender.com/) via dep-dcevl029lscs73f8hfvg. Verified HTTP 200, new publishing and player strings and absent old home storage key.
+- Implementation 858fa18d790dddf32eaf019a0164515e70fa9961 was live on [Staging](https://mittenbox-sticker-preview.onrender.com/) via dep-dcevl029lscs73f8hfvg. Verified HTTP 200, new publishing and player strings and absent old home storage key.
 - src/main.jsx resets the demo on entry, preserving recipient progress. src/CalendarBuilder.jsx keeps wide preview/tools stable, adds Back/Next divider and separate Publish step with retained editor state. src/paper-settings.mjs retires Texture.
 - src/MusicCard.jsx and src/music-link.mjs add provider players and outbound fallback. src/PublishControls.jsx hides optional creator support until VITE_MITTENBOX_SUPPORT_URL is configured.
 - 66 unit tests, build, local responsive, beads and publishing browser suites passed. Desktop and mobile inspected. [CI passed](https://github.com/zubxmuu404/mittenbox/actions/runs/49001963377).
-- Remaining and blockers — no support URL supplied. Player iframe was stubbed in browser tests. Next action is device playback verification with real provider links. No production changes.
+- Remaining and blockers — At that rollout the support URL was pending and the player iframe was stubbed in browser tests. No production changes.
+
+## iPad editor feedback, music covers and support
+- Implementation `5913223f5b88d086a8d1223bb6ed925a060adf0f` is live on [Render Staging](https://mittenbox-sticker-preview.onrender.com/) via `dep-dcf07h7f3r2c73f9dsl0`. Confirmed HTTP 200, new bundle and browser entry through Setup → Style → Boxes with compact identity, portrait music card and transform handles.
+- `src/CalendarBuilder.jsx` moves identity into Calendar details on Boxes, groups paper and opacity settings, and supports pointer and keyboard manipulation. `src/object-transform.mjs` calculates rotated local axes, distinct width and height handles, and rotation. Existing Undo still commits one step per pointer gesture.
+- `src/FrozenFrames.jsx` groups frame choice, colors/pattern and crop. `src/MusicCard.jsx` offers horizontal and portrait designs with optional square cover images stored with the publication. `src/PublishControls.jsx` links to EasyDonate below the creator links. The supplied URL was observed redirecting to the public zubxmuu page.
+- 70 unit tests, Vite build, browser editor controls, responsive, publishing, beads and frame regression passed locally. [CI passed](https://github.com/zubxmuu404/mittenbox/actions/runs/49056773747), with [responsive screenshots](https://github.com/zubxmuu404/mittenbox/actions/runs/49056773747/artifacts/16652236470).
+- Remaining: validate gesture comfort and real provider audio on physical iPad. Deploy applies to staging only. Next action: collect iPad feedback on handle size and the two music cards.
